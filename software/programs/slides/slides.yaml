@@ -1,0 +1,133 @@
+# The deck the slides program plays. The format is in README.md.
+
+defaults:
+  background: { gradient: ["#0b1026", "#1d1648"] }
+  color: "#e8ecff"
+  transition: { type: fade, duration: 600 }
+  enter: { duration: 500 }
+  step_wait: 900
+  hold: 2500
+
+slides:
+  - background: { gradient: ["#05070f", "#1a1240", "#3a1a5c"] }
+    elements:
+      - text: "A RISC-V GPGPU"
+        style: title
+        x: center
+        y: 250
+        color: "#ffffff"
+        enter: zoom
+      - text: "32 lanes on a Zynq-7020, and this presentation is drawn by them"
+        style: subtitle
+        x: center
+        y: 350
+        color: "#9fd8ff"
+        enter: { effect: fade, delay: 300 }
+      - rect: { width: 480, height: 4 }
+        x: center
+        y: 430
+        color: "#ff5fc8"
+        enter: { effect: fly, from: left, delay: 500 }
+
+  - elements:
+      - text: "What it is"
+        style: heading
+        x: 80
+        y: 60
+        enter: { effect: fly, from: top }
+      - bullets:
+          - "32 RISC-V lanes (RV32IM) that run in lockstep"
+          - "Shared memory in BRAM, global memory in the board's DDR"
+          - "An ARM Cortex-A9 host launches kernels over AXI"
+          - "Two 1280 x 720 framebuffers on HDMI"
+        x: 100
+        y: 180
+        width: 1080
+        step: 1
+        one_step_each: true
+        enter: { effect: fly, from: left }
+
+  - transition: cut
+    elements:
+      - text: "Architecture"
+        style: heading
+        x: 80
+        y: 60
+      - image: images/block-diagram.png
+        width: 640
+        height: 400
+        x: 80
+        y: 170
+        enter: zoom
+      - bullets:
+          - "Lanes branch together"
+          - "Loads and stores of a block become AXI bursts"
+          - "Kernels start and finish through registers and an interrupt"
+        style: body
+        x: 760
+        y: 190
+        width: 460
+        step: 1
+        stagger: 300
+        enter: fade
+
+  - elements:
+      - text: "Programming it"
+        style: heading
+        x: 80
+        y: 60
+      - rect: { width: 1120, height: 300 }
+        x: 80
+        y: 170
+        color: "#ffffff"
+        opacity: 0.08
+        enter: fade
+      - text: "GPGPU_GLOBAL void vecadd(const int *x, const int *y, int *sum)\n{\n    int i = gpgpu_block_idx_x() * 32 + gpgpu_thread_idx();\n    sum[i] = x[i] + y[i];\n}"
+        style: code
+        x: 110
+        y: 200
+        color: "#a8f0c0"
+        enter: { effect: fade, delay: 200 }
+      - text: "gpgpu_launch(vecadd, gpgpu_dim3(n / 32), a, b, c);"
+        style: code
+        x: 110
+        y: 510
+        color: "#ffd27a"
+        step: 1
+        enter: { effect: fly, from: bottom }
+
+  - elements:
+      - text: "Rendered on the GPU"
+        style: heading
+        x: 80
+        y: 60
+      - image: ../../../docs/manual/images/cube.gif
+        frame: 120
+        height: 300
+        x: 80
+        y: 190
+        enter: zoom
+      - text: "Every pixel of these slides comes from five kernels: fill, blit, text, copy and crossfade. The host only decides where things go."
+        style: body
+        x: 680
+        y: 220
+        width: 500
+        step: 1
+        enter: { effect: fly, from: right }
+
+  - background: { gradient: ["#1a1240", "#05070f"] }
+    transition: { type: fade, duration: 900 }
+    hold: 3000
+    elements:
+      - text: "Ευχαριστούμε!"
+        style: title
+        x: center
+        y: 280
+        color: "#ffffff"
+        enter: zoom
+      - text: "Ερωτήσεις;"
+        style: subtitle
+        x: center
+        y: 380
+        color: "#9fd8ff"
+        enter: { effect: fade, delay: 400 }

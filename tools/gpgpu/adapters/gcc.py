@@ -1,9 +1,11 @@
 """Toolchain on GCC: the programs of software/programs (kernels, simulator and A9 builds) and the host headers."""
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import subprocess
+import sys
 from functools import partial
 from pathlib import Path
 from typing import Literal
@@ -85,6 +87,18 @@ def _write_assembly(listing: Path, output: Path) -> None:
     output.write_text("".join(f"{assembly}\n" for _, assembly in _instructions(listing)), encoding="utf-8")
 
 
+def _generate(script: Path, output: Path, digest: Path) -> None:
+    """Run a program's generate.py into an empty `output`, then record a digest of everything it wrote."""
+    _remove(output)
+    output.mkdir(parents=True)
+    run([sys.executable, str(script), str(output)], cwd=script.parent)
+    files = sorted(path for path in output.rglob("*") if path.is_file() and path != digest)
+    hasher = hashlib.sha256()
+    for path in files:
+        hasher.update(path.relative_to(output).as_posix().encode() + b"\0" + path.read_bytes())
+    digest.write_text(hasher.hexdigest() + "\n", encoding="utf-8")
+
+
 def _remove(directory: Path) -> None:
     if directory.exists():
         shutil.rmtree(directory)
@@ -119,7 +133,34 @@ class GccToolchain:
 
     def _sources(self, program: str) -> tuple[Path, list[Path]]:
         directory = self._root / program
-        return directory / f"{program}.c", sorted({*self._root.glob("*.h"), *directory.glob("*.h")})
+        return directory / f"{program}.c", sorted({*self._root.glob("*.h"), *directory.glob("*.h"), *self._generated(program)})
+
+    # ---- A program's own generated files: software/programs/<p>/generate.py ----
+
+    def has_generator(self, program: str) -> bool:
+        return (self._root / program / "generate.py").is_file()
+
+    def _generated_dir(self, program: str) -> Path:
+        return self._out(program, "").parent / "generated"
+
+    def _generated(self, program: str) -> list[Path]:
+        """The digest of the generated files, as an input of every step that may include them."""
+        return [self._generated_dir(program) / ".digest"] if self.has_generator(program) else []
+
+    def _generated_includes(self, program: str) -> list[Path]:
+        return [self._generated_dir(program)] if self.has_generator(program) else []
+
+    def generate(self, program: str) -> Step:
+        """Run generate.py with the program's folder as its working directory and an empty output directory
+        as its argument. Every file of the folder is an input; the output directory is an include path of
+        the kernels, the simulator build and the A9 builds."""
+        directory = self._root / program
+        inputs = sorted(path for path in directory.rglob("*")
+                        if path.is_file() and "__pycache__" not in path.parts and not path.name.startswith("."))
+        output = self._generated_dir(program)
+        digest = output / ".digest"
+        return Step(partial(_generate, directory / "generate.py", output, digest), inputs=tuple(inputs),
+                    outputs=(digest,), fingerprint={"python": sys.executable})
 
     def programs(self) -> list[str]:
         return program_names(self._config)
@@ -132,7 +173,7 @@ class GccToolchain:
 
     def _runtime_includes(self, program: str) -> list[str]:
         return [f"-I{self._runtime / 'include'}", f"-I{self._runtime / 'device'}", f"-I{self._root}",
-                f"-I{self._root / program}"]
+                f"-I{self._root / program}", *(f"-I{path}" for path in self._generated_includes(program))]
 
     def _runtime_sources(self, *parts: str) -> list[Path]:
         return sorted(path for part in parts for path in (self._runtime / part).glob("*.[ch]"))
@@ -177,9 +218,10 @@ class GccToolchain:
                    self._runtime / "host/sim/gpgpu_backend_sim.c", self._runtime / "sim/gpgpu_sim.c",
                    self._out(program, "_module.c")]
         includes = [self._runtime / "include", self._runtime / "host", self._runtime / "sim", self._runtime_build,
-                    self._root, self._root / program, executable.parent]
+                    self._root, self._root / program, executable.parent, *self._generated_includes(program)]
         command = self._simulator_command(sources, includes, executable)
         headers = [*self._runtime_sources("include", "host", "sim"), *(self._root / program).glob("*.h"),
+                   *self._generated(program),
                    self._out(program, "_kernels.h"), self._runtime_build / "gpgpu_hw.h", self._root / "gpgpu_config.h"]
         return Step(partial(run, command, creates=executable.parent), inputs=(*sources, *headers), outputs=(executable,),
                     fingerprint={"command": command})
@@ -205,7 +247,8 @@ class GccToolchain:
                    self._runtime / "host/xc7z020/gpgpu_backend_xc7z020.c", host / "gpgpu_driver.c", host / "gpgpu_display.c",
                    self._out(program, "_module.c")]
         includes = [self._runtime / "include", self._runtime / "host", host, self._root, self._root / program,
-                    executable.parent, *([boot_header.parent] if boot else []), bsp / "include"]
+                    executable.parent, *self._generated_includes(program), *([boot_header.parent] if boot else []),
+                    bsp / "include"]
         base, _ = axi_address(self._config)
         flags = [*(["-DGPGPU_BOOT_PROGRAM"] if boot else []), "-DSDT", f"-DGPGPU_BASEADDR={base}", "-mcpu=cortex-a9", "-mfpu=vfpv3", "-mfloat-abi=hard",
                  f"-specs={bsp / 'Xilinx.spec'}"]
@@ -236,6 +279,7 @@ class GccToolchain:
 
         board_headers = [host / name for name in ("gpgpu_driver.h", "gpgpu_display.h", "gpgpu_boot.h", "gpgpu_platform.h")]
         headers = [*self._runtime_sources("include", "host"), *board_headers, *(self._root / program).glob("*.h"),
+                   *self._generated(program),
                    self._out(program, "_kernels.h"), self._root / "gpgpu_config.h"]
         return Step(build, inputs=(*sources, *headers, template, constants, bsp / "lib/libxil.a"),
                     outputs=(executable,), fingerprint={"command": command, "sizes": sizes, "arguments": arguments})

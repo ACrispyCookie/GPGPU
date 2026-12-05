@@ -9,6 +9,8 @@ description = "Build, test and operate the RISC-V GPGPU"
 requires-python = ">=3.11"
 dependencies = [
   "doit>=0.37,<1",
+  # Images and fonts of programs that generate their data (software/programs/slides).
+  "pillow>=11,<13",
   "pydantic>=2.5,<3",
   # SystemVerilog compiler: reads constants out of the RTL's packages.
   "pyslang>=12.1,<13",

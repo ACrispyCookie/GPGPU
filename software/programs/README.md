@@ -12,8 +12,16 @@ loader.
 software/programs/<program>/
 ├── <program>.c   kernels: GPGPU_GLOBAL functions, GPGPU_DEVICE and GPGPU_SHARED variables
 ├── <program>.h   optional: types and constants both sides use
+├── generate.py   optional: writes headers that both sides include
 └── host.c        int gpgpu_main(int argc, char **argv)
 ```
+
+A program with `generate.py` gets the task `programs:<program>:generate`,
+which runs before `:kernels`: `generate.py <output directory>`, from the
+program's folder, with the CLI's Python. The output directory is on the
+include path of the kernels and of every host build. The task runs again
+when any file of the folder changes. `slides` uses it to turn its YAML,
+images and fonts into headers.
 
 ```c
 /* <program>.c */

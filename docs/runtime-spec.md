@@ -649,6 +649,7 @@ returns. `fpga upload` sends it under the monitor's remote name, so `fpga progra
 
 | Command | Action |
 |---|---|
+| `./gpgpu software programs:<p>:generate` | only with `<p>/generate.py`: the headers it writes, before `:kernels` *(exists)* |
 | `./gpgpu software programs:<p>:kernels` | `<p>_entry.c` and `<p>_kernels.h` *(exists)* |
 | `./gpgpu software programs:<p>:module` | kernel ELF and module *(exists)* |
 | `./gpgpu software programs:<p>:host` | A9 executable *(exists)* |

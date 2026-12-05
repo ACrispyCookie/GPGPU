@@ -20,11 +20,18 @@ def tasks(backend: Backends) -> list[Task]:
 
 
 def _program(cc: Toolchain, program: str, prefix: str) -> list[Task]:
-    """A program (docs/runtime-spec.md): kernels in <program>.c, the host program in host.c."""
+    """A program (docs/runtime-spec.md): kernels in <program>.c, the host program in host.c, and optionally
+    generate.py, which writes files that both include."""
+    generated: tuple[Task, ...] = ()
+    if cc.has_generator(program):
+        generated = (Task(f"{prefix}:generate", "Run the program's generate.py: the files its kernels and host include.",
+                          cc.generate(program)),)
+    first = tuple(task.name for task in generated)
     return [
         Task(f"{prefix}:clean", "Remove the build outputs of the program.", cc.clean(program)),
+        *generated,
         Task(f"{prefix}:kernels", "Scan the kernels and generate their entry code and launch functions.",
-             cc.generate_kernels(program)),
+             cc.generate_kernels(program), needs=first),
         Task(f"{prefix}:elf", "Compile and link the kernels (RISC-V).", cc.build_elf(program),
              needs=(f"{prefix}:kernels", "software:programs:layout")),
         Task(f"{prefix}:module", "Write the module: the kernels' code and data for the host program.",
@@ -33,7 +40,7 @@ def _program(cc: Toolchain, program: str, prefix: str) -> list[Task]:
         Task(f"{prefix}:assembly", "Generate the cleaned RISC-V assembly listing.",
              cc.assembly(program), needs=(f"{prefix}:dump",)),
         Task(f"{prefix}:sim:build", "Build the host program for this PC, with the functional simulator.",
-             cc.build_simulator_program(program), needs=(f"{prefix}:module", "software:runtime:hw")),
+             cc.build_simulator_program(program), needs=(f"{prefix}:module", "software:runtime:hw", *first)),
         Task(f"{prefix}:sim", "Build and run the program in the simulator (software.runtime.arguments).",
              cc.run_simulator_program(program), needs=(f"{prefix}:sim:build",)),
         Task(f"{prefix}:host", "Build the host program for the board's A9, against the platform's BSP.",
