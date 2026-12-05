@@ -1,133 +1,965 @@
-# The deck the slides program plays. The format is in README.md.
+# The deck the slides program plays: an introduction to the GPGPU for students who know
+# RISC-V, the 5-stage pipeline and caches. The format is in README.md. Made from the group's
+# Google Slides deck: shapes and a few words, the presenters say the rest.
 
 defaults:
-  background: { gradient: ["#0b1026", "#1d1648"] }
-  color: "#e8ecff"
-  transition: { type: fade, duration: 600 }
-  enter: { duration: 500 }
-  step_wait: 900
-  hold: 2500
+  background: { color: "#ffffff" }
+  color: "#1f2328"
+  transition: { type: fade, duration: 500 }
+  hold: 6000
+  board: { fly: 1400 }
+
+styles:
+  b18: { font: fonts/NotoSans-Bold.ttf, size: 18 }
+  b20: { font: fonts/NotoSans-Bold.ttf, size: 20 }
+  b21: { font: fonts/NotoSans-Bold.ttf, size: 21 }
+  b23: { font: fonts/NotoSans-Bold.ttf, size: 23 }
+  b25: { font: fonts/NotoSans-Bold.ttf, size: 25 }
+  b28: { font: fonts/NotoSans-Bold.ttf, size: 28 }
+  b46: { font: fonts/NotoSans-Bold.ttf, size: 46 }
+  b71: { font: fonts/NotoSans-Bold.ttf, size: 71 }
+  m17: { font: fonts/NotoSansMono-Regular.ttf, size: 17 }
+  m21: { font: fonts/NotoSansMono-Regular.ttf, size: 21 }
+  r18: { font: fonts/NotoSans-Regular.ttf, size: 18 }
+  r20: { font: fonts/NotoSans-Regular.ttf, size: 20 }
+  r21: { font: fonts/NotoSans-Regular.ttf, size: 21 }
+  r32: { font: fonts/NotoSans-Regular.ttf, size: 32 }
 
 slides:
-  - background: { gradient: ["#05070f", "#1a1240", "#3a1a5c"] }
-    elements:
-      - text: "A RISC-V GPGPU"
-        style: title
-        x: center
-        y: 250
-        color: "#ffffff"
-        enter: zoom
-      - text: "32 lanes on a Zynq-7020, and this presentation is drawn by them"
-        style: subtitle
-        x: center
-        y: 350
-        color: "#9fd8ff"
-        enter: { effect: fade, delay: 300 }
-      - rect: { width: 480, height: 4 }
-        x: center
-        y: 430
-        color: "#ff5fc8"
-        enter: { effect: fly, from: left, delay: 500 }
-
   - elements:
-      - text: "What it is"
-        style: heading
-        x: 80
-        y: 60
-        enter: { effect: fly, from: top }
-      - bullets:
-          - "32 RISC-V lanes (RV32IM) that run in lockstep"
-          - "Shared memory in BRAM, global memory in the board's DDR"
-          - "An ARM Cortex-A9 host launches kernels over AXI"
-          - "Two 1280 x 720 framebuffers on HDMI"
-        x: 100
-        y: 180
-        width: 1080
-        step: 1
-        one_step_each: true
-        enter: { effect: fly, from: left }
-
-  - transition: cut
-    elements:
-      - text: "Architecture"
-        style: heading
-        x: 80
-        y: 60
-      - image: images/block-diagram.png
-        width: 640
-        height: 400
-        x: 80
-        y: 170
-        enter: zoom
-      - bullets:
-          - "Lanes branch together"
-          - "Loads and stores of a block become AXI bursts"
-          - "Kernels start and finish through registers and an interrupt"
-        style: body
-        x: 760
-        y: 190
-        width: 460
-        step: 1
-        stagger: 300
-        enter: fade
-
+      - text: "RISC-V GPGPU"
+        style: "b71"
+        color: "#1f2328"
+        x: 13
+        y: 141
+        width: 1254
+        height: 99
+        align: "center"
+        valign: "top"
+      - image: "images/uth-logo.png"
+        x: 1146
+        y: 38
+        width: 83
+        height: 83
+      - text: "Tsiantos Dimitrios | Tsogkas Panagiotis Nikolaos | Nikas Ioannis Iason"
+        style: "r20"
+        color: "#5f6368"
+        x: 13
+        y: 662
+        width: 1254
+        height: 52
+        align: "center"
+        valign: "middle"
+      - text: "ECE 565 - Projects"
+        style: "r32"
+        color: "#5f6368"
+        x: 13
+        y: 491
+        width: 1254
+        height: 52
+        align: "center"
+        valign: "top"
+      - board: { size: 370, yaw: 180, tilt: 48, roll: 0 }
+        x: 640
+        y: 368
   - elements:
-      - text: "Programming it"
-        style: heading
-        x: 80
-        y: 60
-      - rect: { width: 1120, height: 300 }
-        x: 80
-        y: 170
+      - text: "System Overview"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 1126
+        height: 109
+        align: "left"
+        valign: "middle"
+      - board: { size: 420, yaw: 180, tilt: 45, roll: 0, spin: 30 }
+        x: 339
+        y: 352
+      - rect: { width: 557, height: 192 }
+        x: 659
+        y: 166
+        color: "none"
+        border: { color: "#bdc1c6", width: 1.78, dash: 7.1 }
+      - text: "Zynq-7020"
+        style: "b20"
+        color: "#5f6368"
+        x: 678
+        y: 173
+        width: 230
+        height: 26
+        align: "left"
+        valign: "top"
+      - rect: { width: 186, height: 122 }
+        x: 678
+        y: 211
+        color: "#d9dce0"
+      - text: "ARM Cortex-A9"
+        style: "b23"
+        color: "#1f2328"
+        x: 691
+        y: 218
+        width: 160
+        height: 109
+        align: "center"
+        valign: "middle"
+      - rect: { width: 173, height: 122 }
+        x: 1024
+        y: 211
+        color: "#b03931"
+      - text: ["GPGPU", {"text": "32 lanes", "style": "r20", "color": "#ffffff"}]
+        style: "b23"
         color: "#ffffff"
-        opacity: 0.08
-        enter: fade
-      - text: "GPGPU_GLOBAL void vecadd(const int *x, const int *y, int *sum)\n{\n    int i = gpgpu_block_idx_x() * 32 + gpgpu_thread_idx();\n    sum[i] = x[i] + y[i];\n}"
-        style: code
-        x: 110
-        y: 200
-        color: "#a8f0c0"
-        enter: { effect: fade, delay: 200 }
-      - text: "gpgpu_launch(vecadd, gpgpu_dim3(n / 32), a, b, c);"
-        style: code
-        x: 110
-        y: 510
-        color: "#ffd27a"
-        step: 1
-        enter: { effect: fly, from: bottom }
-
+        x: 1037
+        y: 218
+        width: 147
+        height: 109
+        align: "center"
+        valign: "middle"
+      - text: "launch"
+        style: "r18"
+        color: "#5f6368"
+        x: 877
+        y: 211
+        width: 134
+        height: 26
+        align: "center"
+        valign: "top"
+      - line: { from: [864.0, 249.6], to: [1024.0, 249.6], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [864.0, 294.4], to: [1024.0, 294.4], width: 2.67, start: "arrow", end: "none" }
+        color: "#5f6368"
+      - text: "IRQ"
+        style: "r18"
+        color: "#5f6368"
+        x: 877
+        y: 303
+        width: 134
+        height: 26
+        align: "center"
+        valign: "top"
+      - rect: { width: 518, height: 77 }
+        x: 678
+        y: 410
+        color: "#d9dce0"
+      - text: "DDR3"
+        style: "b23"
+        color: "#1f2328"
+        x: 691
+        y: 416
+        width: 493
+        height: 64
+        align: "center"
+        valign: "middle"
+      - line: { from: [770.6, 332.8], to: [770.6, 409.6], width: 2.67, start: "arrow", end: "arrow" }
+        color: "#5f6368"
+      - text: "cached"
+        style: "r18"
+        color: "#5f6368"
+        x: 791
+        y: 358
+        width: 115
+        height: 26
+        align: "left"
+        valign: "top"
+      - line: { from: [1109.8, 332.8], to: [1109.8, 409.6], width: 2.67, start: "arrow", end: "arrow" }
+        color: "#5f6368"
+      - text: "no cache"
+        style: "r18"
+        color: "#5f6368"
+        x: 934
+        y: 358
+        width: 156
+        height: 26
+        align: "right"
+        valign: "top"
+      - line: { from: [1109.8, 486.4], to: [1109.8, 537.6], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 224, height: 58 }
+        x: 973
+        y: 538
+        color: "none"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "HDMI scanout"
+        style: "b21"
+        color: "#1f2328"
+        x: 986
+        y: 544
+        width: 198
+        height: 45
+        align: "center"
+        valign: "middle"
   - elements:
-      - text: "Rendered on the GPU"
-        style: heading
-        x: 80
-        y: 60
-      - image: ../../../docs/manual/images/cube.gif
-        frame: 120
-        height: 300
-        x: 80
-        y: 190
-        enter: zoom
-      - text: "Every pixel of these slides comes from five kernels: fill, blit, text, copy and crossfade. The host only decides where things go."
-        style: body
-        x: 680
-        y: 220
-        width: 500
-        step: 1
-        enter: { effect: fly, from: right }
-
-  - background: { gradient: ["#1a1240", "#05070f"] }
-    transition: { type: fade, duration: 900 }
-    hold: 3000
-    elements:
-      - text: "Ευχαριστούμε!"
-        style: title
-        x: center
-        y: 280
+      - text: "One pipeline, 32 lanes"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 1011
+        height: 109
+        align: "left"
+        valign: "middle"
+      - rect: { width: 109, height: 384 }
+        x: 291
+        y: 198
+        color: "#d9dce0"
+      - text: "IF"
+        style: "b28"
+        color: "#1f2328"
+        x: 304
+        y: 205
+        width: 83
+        height: 371
+        align: "center"
+        valign: "middle"
+      - rect: { width: 109, height: 384 }
+        x: 419
+        y: 198
+        color: "#d9dce0"
+      - text: "ID"
+        style: "b28"
+        color: "#1f2328"
+        x: 432
+        y: 205
+        width: 83
+        height: 371
+        align: "center"
+        valign: "middle"
+      - line: { from: [400.0, 390.4], to: [419.2, 390.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - text: "lane 0"
+        style: "r20"
+        color: "#5f6368"
+        x: 554
+        y: 205
+        width: 70
+        height: 51
+        align: "left"
+        valign: "middle"
+      - line: { from: [528.0, 230.4], to: [540.8, 230.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 102, height: 64 }
+        x: 650
+        y: 198
+        color: "#b03931"
+      - text: "EX"
+        style: "b21"
         color: "#ffffff"
-        enter: zoom
-      - text: "Ερωτήσεις;"
-        style: subtitle
-        x: center
-        y: 380
-        color: "#9fd8ff"
-        enter: { effect: fade, delay: 400 }
+        x: 662
+        y: 205
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 765
+        y: 198
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b21"
+        color: "#1f2328"
+        x: 778
+        y: 205
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 880
+        y: 198
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b21"
+        color: "#1f2328"
+        x: 893
+        y: 205
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - text: "lane 1"
+        style: "r20"
+        color: "#5f6368"
+        x: 554
+        y: 285
+        width: 70
+        height: 51
+        align: "left"
+        valign: "middle"
+      - text: "lane 2"
+        style: "r20"
+        color: "#5f6368"
+        x: 554
+        y: 365
+        width: 70
+        height: 51
+        align: "left"
+        valign: "middle"
+      - text: "lane 31"
+        style: "r20"
+        color: "#5f6368"
+        x: 554
+        y: 525
+        width: 70
+        height: 51
+        align: "left"
+        valign: "middle"
+      - line: { from: [528.0, 310.4], to: [540.8, 310.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [528.0, 390.4], to: [540.8, 390.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [528.0, 550.4], to: [540.8, 550.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 102, height: 64 }
+        x: 650
+        y: 278
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b21"
+        color: "#1f2328"
+        x: 662
+        y: 285
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 650
+        y: 358
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b21"
+        color: "#1f2328"
+        x: 662
+        y: 365
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 650
+        y: 518
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b21"
+        color: "#1f2328"
+        x: 662
+        y: 525
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 765
+        y: 278
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b21"
+        color: "#1f2328"
+        x: 778
+        y: 285
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 765
+        y: 358
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b21"
+        color: "#1f2328"
+        x: 778
+        y: 365
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 765
+        y: 518
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b21"
+        color: "#1f2328"
+        x: 778
+        y: 525
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 880
+        y: 278
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b21"
+        color: "#1f2328"
+        x: 893
+        y: 285
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 880
+        y: 358
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b21"
+        color: "#1f2328"
+        x: 893
+        y: 365
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - rect: { width: 102, height: 64 }
+        x: 880
+        y: 518
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b21"
+        color: "#1f2328"
+        x: 893
+        y: 525
+        width: 77
+        height: 51
+        align: "center"
+        valign: "middle"
+      - text: "shared"
+        style: "r20"
+        color: "#5f6368"
+        x: 304
+        y: 595
+        width: 211
+        height: 32
+        align: "center"
+        valign: "top"
+      - text: "per lane"
+        style: "r20"
+        color: "#5f6368"
+        x: 662
+        y: 595
+        width: 307
+        height: 32
+        align: "center"
+        valign: "top"
+      - rect: { width: 4, height: 4 }
+        x: 587
+        y: 456
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 587
+        y: 468
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 587
+        y: 480
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 699
+        y: 456
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 699
+        y: 468
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 699
+        y: 480
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 814
+        y: 456
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 814
+        y: 468
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 814
+        y: 480
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 929
+        y: 456
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 929
+        y: 468
+        color: "#5f6368"
+      - rect: { width: 4, height: 4 }
+        x: 929
+        y: 480
+        color: "#5f6368"
+      - board: { size: 280, yaw: 165, tilt: 70, roll: 90 }
+        x: 1125
+        y: 400
+  - elements:
+      - text: "Memory and caches"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 922
+        height: 109
+        align: "left"
+        valign: "middle"
+      - rect: { width: 384, height: 326 }
+        x: 64
+        y: 179
+        color: "none"
+        border: { color: "#b03931", width: 2.67 }
+      - text: "GPGPU"
+        style: "b23"
+        color: "#b03931"
+        x: 90
+        y: 188
+        width: 333
+        height: 32
+        align: "left"
+        valign: "top"
+      - rect: { width: 333, height: 115 }
+        x: 90
+        y: 230
+        color: "#d9dce0"
+      - text: "IMEM"
+        style: "b21"
+        color: "#1f2328"
+        x: 102
+        y: 237
+        width: 307
+        height: 102
+        align: "center"
+        valign: "middle"
+      - rect: { width: 333, height: 115 }
+        x: 90
+        y: 365
+        color: "#d9dce0"
+      - text: "Shared memory"
+        style: "b21"
+        color: "#1f2328"
+        x: 102
+        y: 371
+        width: 307
+        height: 102
+        align: "center"
+        valign: "middle"
+      - rect: { width: 384, height: 326 }
+        x: 832
+        y: 179
+        color: "none"
+        border: { color: "#bdc1c6", width: 2.67 }
+      - text: "ARM Cortex-A9"
+        style: "b23"
+        color: "#1f2328"
+        x: 858
+        y: 188
+        width: 333
+        height: 32
+        align: "left"
+        valign: "top"
+      - rect: { width: 333, height: 115 }
+        x: 858
+        y: 230
+        color: "#d9dce0"
+      - text: "L1"
+        style: "b21"
+        color: "#1f2328"
+        x: 870
+        y: 237
+        width: 307
+        height: 102
+        align: "center"
+        valign: "middle"
+      - rect: { width: 333, height: 115 }
+        x: 858
+        y: 365
+        color: "#d9dce0"
+      - text: "L2"
+        style: "b21"
+        color: "#1f2328"
+        x: 870
+        y: 371
+        width: 307
+        height: 102
+        align: "center"
+        valign: "middle"
+      # - rect: { width: 320, height: 326 }
+      #   x: 480
+      #   y: 179
+      #   color: "#ebc9c4"
+      # - text: "flush · invalidate"
+      #   style: "b25"
+      #   color: "#b03931"
+      #   x: 493
+      #   y: 186
+      #   width: 294
+      #   height: 314
+      #   align: "center"
+      #   valign: "middle"
+      - rect: { width: 435, height: 83 }
+        x: 781
+        y: 570
+        color: "#d9dce0"
+      - text: "Host"
+        style: "b21"
+        color: "#1f2328"
+        x: 794
+        y: 576
+        width: 410
+        height: 70
+        align: "center"
+        valign: "middle"
+      - rect: { width: 307, height: 83 }
+        x: 461
+        y: 570
+        color: "#d9dce0"
+      - text: "Framebuffers"
+        style: "b21"
+        color: "#1f2328"
+        x: 474
+        y: 576
+        width: 282
+        height: 70
+        align: "center"
+        valign: "middle"
+      - rect: { width: 384, height: 83 }
+        x: 64
+        y: 570
+        color: "#d9dce0"
+      - text: "GMEM"
+        style: "b21"
+        color: "#1f2328"
+        x: 77
+        y: 576
+        width: 358
+        height: 70
+        align: "center"
+        valign: "middle"
+      - text: "DDR3"
+        style: "r18"
+        color: "#5f6368"
+        x: 77
+        y: 662
+        width: 1126
+        height: 26
+        align: "center"
+        valign: "top"
+      - line: { from: [256.0, 505.6], to: [256.0, 569.6], width: 2.67, start: "arrow", end: "arrow" }
+        color: "#b03931"
+      - text: "no cache"
+        style: "b18"
+        color: "#b03931"
+        x: 278
+        y: 521
+        width: 166
+        height: 26
+        align: "left"
+        valign: "top"
+      - line: { from: [1024.0, 505.6], to: [1024.0, 569.6], width: 2.67, start: "arrow", end: "arrow" }
+        color: "#5f6368"
+      - text: "cached"
+        style: "r18"
+        color: "#5f6368"
+        x: 838
+        y: 521
+        width: 166
+        height: 26
+        align: "right"
+        valign: "top"
+      - board: { size: 200, yaw: 192, tilt: 80, roll: 0 }
+        x: 1110
+        y: 96
+  - elements:
+      - text: "Launching a kernel"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 922
+        height: 109
+        align: "left"
+        valign: "middle"
+      - text: "C"
+        style: "b20"
+        color: "#5f6368"
+        x: 77
+        y: 160
+        width: 550
+        height: 26
+        align: "left"
+        valign: "top"
+      - rect: { width: 576, height: 288 }
+        x: 64
+        y: 192
+        color: "#d9dce0"
+      - text: "GPGPU_GLOBAL void vecadd(const int *x,\n                const int *y, int *sum)\n{\n    unsigned int i = gpgpu_block_idx_x() * 32\n                   + gpgpu_thread_idx();\n    sum[i] = x[i] + y[i];\n}\n\ngpgpu_launch(vecadd, gpgpu_dim3(n / 32), a, b, c);"
+        style: "m17"
+        color: "#1f2328"
+        x: 77
+        y: 198
+        width: 550
+        height: 275
+        align: "left"
+        valign: "middle"
+        line_spacing: 0.92
+      - text: "RISC-V"
+        style: "b20"
+        color: "#5f6368"
+        x: 678
+        y: 160
+        width: 525
+        height: 26
+        align: "left"
+        valign: "top"
+      - rect: { width: 550, height: 288 }
+        x: 666
+        y: 192
+        color: "#d9dce0"
+      - text: "slli a5,tp,0x10\nsrli a5,a5,0x10\nslli a5,a5,0x5\nmv   a4,t6\nadd  a5,a5,a4\nslli a5,a5,0x2\nadd  a0,a0,a5\nadd  a1,a1,a5\nlw   a4,0(a0)\nlw   a3,0(a1)\nadd  a2,a2,a5\nadd  a4,a4,a3\nsw   a4,0(a2)\nret"
+        style: "m17"
+        color: "#1f2328"
+        x: 678
+        y: 198
+        width: 525
+        height: 275
+        align: "left"
+        valign: "middle"
+        line_spacing: 0.8
+      - rect: { width: 205, height: 154 }
+        x: 64
+        y: 512
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "1  Build"
+        style: "b21"
+        color: "#1f2328"
+        x: 77
+        y: 518
+        width: 179
+        height: 141
+        align: "center"
+        valign: "middle"
+      - line: { from: [268.8, 588.8], to: [300.8, 588.8], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 205, height: 154 }
+        x: 301
+        y: 512
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "2  Describe"
+        style: "b21"
+        color: "#1f2328"
+        x: 314
+        y: 518
+        width: 179
+        height: 141
+        align: "center"
+        valign: "middle"
+      - line: { from: [505.6, 588.8], to: [537.6, 588.8], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 205, height: 154 }
+        x: 538
+        y: 512
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "3  Start"
+        style: "b21"
+        color: "#1f2328"
+        x: 550
+        y: 518
+        width: 179
+        height: 141
+        align: "center"
+        valign: "middle"
+      - line: { from: [742.4, 588.8], to: [774.4, 588.8], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 205, height: 154 }
+        x: 774
+        y: 512
+        color: "#b03931"
+      - text: "4  Run"
+        style: "b21"
+        color: "#ffffff"
+        x: 787
+        y: 518
+        width: 179
+        height: 141
+        align: "center"
+        valign: "middle"
+      - line: { from: [979.2, 588.8], to: [1011.2, 588.8], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 205, height: 154 }
+        x: 1011
+        y: 512
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "5  Finish"
+        style: "b21"
+        color: "#1f2328"
+        x: 1024
+        y: 518
+        width: 179
+        height: 141
+        align: "center"
+        valign: "middle"
+      - board: { size: 190, yaw: 145, tilt: 45, roll: 0 }
+        x: 1120
+        y: 90
+  - elements:
+      - text: "What it runs"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 922
+        height: 109
+        align: "left"
+        valign: "middle"
+      - rect: { width: 269, height: 173 }
+        x: 64
+        y: 179
+        color: "#d9dce0"
+      - text: "3D graphics"
+        style: "b25"
+        color: "#1f2328"
+        x: 77
+        y: 186
+        width: 243
+        height: 160
+        align: "center"
+        valign: "middle"
+      - rect: { width: 269, height: 173 }
+        x: 358
+        y: 179
+        color: "#d9dce0"
+      - text: "Physics"
+        style: "b25"
+        color: "#1f2328"
+        x: 371
+        y: 186
+        width: 243
+        height: 160
+        align: "center"
+        valign: "middle"
+      - rect: { width: 269, height: 173 }
+        x: 653
+        y: 179
+        color: "#d9dce0"
+      - text: "Fractals"
+        style: "b25"
+        color: "#1f2328"
+        x: 666
+        y: 186
+        width: 243
+        height: 160
+        align: "center"
+        valign: "middle"
+      - rect: { width: 269, height: 173 }
+        x: 947
+        y: 179
+        color: "#d9dce0"
+      - text: "A language model"
+        style: "b25"
+        color: "#1f2328"
+        x: 960
+        y: 186
+        width: 243
+        height: 160
+        align: "center"
+        valign: "middle"
+      - rect: { width: 1152, height: 237 }
+        x: 64
+        y: 390
+        color: "#ebc9c4"
+      - text: "This deck"
+        style: "b25"
+        color: "#b03931"
+        x: 102
+        y: 406
+        width: 1075
+        height: 38
+        align: "left"
+        valign: "top"
+      - rect: { width: 237, height: 134 }
+        x: 96
+        y: 461
+        color: "#ffffff"
+      - text: "slides.yaml"
+        style: "m21"
+        color: "#1f2328"
+        x: 109
+        y: 467
+        width: 211
+        height: 122
+        align: "center"
+        valign: "middle"
+      - line: { from: [332.8, 527.4], to: [380.2, 527.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 237, height: 134 }
+        x: 380
+        y: 461
+        color: "#ffffff"
+      - text: "generate.py"
+        style: "m21"
+        color: "#1f2328"
+        x: 393
+        y: 467
+        width: 211
+        height: 122
+        align: "center"
+        valign: "middle"
+      - line: { from: [617.0, 527.4], to: [664.3, 527.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 237, height: 134 }
+        x: 664
+        y: 461
+        color: "#ffffff"
+      - text: "host program"
+        style: "b21"
+        color: "#1f2328"
+        x: 677
+        y: 467
+        width: 211
+        height: 122
+        align: "center"
+        valign: "middle"
+      - line: { from: [901.1, 527.4], to: [948.5, 527.4], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 237, height: 134 }
+        x: 948
+        y: 461
+        color: "#b03931"
+      - text: "5 kernels"
+        style: "b21"
+        color: "#ffffff"
+        x: 961
+        y: 467
+        width: 211
+        height: 122
+        align: "center"
+        valign: "middle"
+      - text: "riscv-gpgpu.github.io · github.com/RISCV-GPGPU/GPGPU"
+        style: "r21"
+        color: "#5f6368"
+        x: 77
+        y: 646
+        width: 1126
+        height: 32
+        align: "center"
+        valign: "top"
+      - board: { size: 180, yaw: 205, tilt: 55, roll: -15 }
+        x: 1125
+        y: 90

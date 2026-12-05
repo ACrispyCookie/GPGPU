@@ -9,6 +9,7 @@
  *   slides_text       the glyphs of a text, anti-aliased, scaled and with an opacity
  *   slides_copy       a rectangle of the canvas to a framebuffer
  *   slides_crossfade  the mix of two whole buffers to a framebuffer (the fade transition)
+ *   slides_board      the 3D board: the spans of its faces, textured and lit
  *
  * A block draws 32 neighbouring pixels of one row, one a lane. The host
  * clips every rectangle to the screen, so rows are always inside the buffer;
@@ -26,6 +27,11 @@ GPGPU_DEVICE unsigned int slides_canvas[SLIDES_PIXELS];
 GPGPU_DEVICE unsigned int slides_old[SLIDES_PIXELS];
 /* Where a lane outside its rectangle reads and writes. */
 GPGPU_DEVICE unsigned int slides_scratch[GPGPU_NUM_CORES];
+/* The board's spans for this frame (slides.h): the host writes them before each slides_board. */
+GPGPU_DEVICE unsigned int slides_board_rows[SLIDES_HEIGHT];
+GPGPU_DEVICE unsigned int slides_board_segs[SLIDES_SPANS_MAX * SLIDES_SPAN_WORDS];
+/* The spans of the block's row, and a word for each lane past their end. */
+GPGPU_SHARED unsigned int board_row[SLIDES_ROW_SPANS * SLIDES_SPAN_WORDS + GPGPU_NUM_CORES];
 
 /* src over dst with opacity a (0..256): red and blue in one multiply, green in another. */
 INLINE unsigned int mix(unsigned int src, unsigned int dst, unsigned int a)
@@ -143,4 +149,71 @@ GPGPU_GLOBAL void slides_crossfade(unsigned int *dst, const unsigned int *from, 
     const int i = (int)gpgpu_block_idx_y() * SLIDES_WIDTH + (int)gpgpu_block_idx_x() * 32 + (int)gpgpu_thread_idx();
 
     dst[i] = mix(to[i], from[i], t);
+}
+
+/* A colour times shade (0..256). */
+INLINE unsigned int shaded(unsigned int c, unsigned int shade)
+{
+    return ((((c & 0xFF00FFu) * shade) >> 8) & 0xFF00FFu) | ((((c & 0x00FF00u) * shade) >> 8) & 0x00FF00u);
+}
+
+/*
+ * The board in rows y0 .. of columns x0 .. x0 + w - 1: block row r draws row
+ * y0 + r from its spans (slides.h), 32 pixels at a time. A pixel takes the
+ * texel of the span it is in, unless the texel is transparent (the rounded
+ * corners of the PCB); a pixel in no span keeps what is in the canvas.
+ * Launch over gpgpu_dim3(1, rows).
+ */
+GPGPU_GLOBAL void slides_board(unsigned int *dst, const unsigned int *rows, const unsigned int *segs,
+                               const unsigned int *assets, int x0, int y0, int w)
+{
+    const int r = (int)gpgpu_block_idx_y();
+    const unsigned int head = rows[r];
+    const int n = (int)(head >> 20);
+    const int lane = (int)gpgpu_thread_idx();
+
+    if (n == 0)
+        return;
+
+    /* The row's spans into shared memory, 32 words at a time; a lane past
+     * their end reads the first word and writes its own spare word. */
+    const unsigned int *src = segs + (head & 0xFFFFFu) * SLIDES_SPAN_WORDS;
+    const int words = n * SLIDES_SPAN_WORDS;
+    for (int i = 0; i < words; i += 32) {
+        const int k = i + lane;
+        const int in = mask_of(k < words);
+        board_row[select_mask(in, k, SLIDES_ROW_SPANS * SLIDES_SPAN_WORDS + lane)] = src[select_mask(in, k, 0)];
+    }
+
+    const int y = y0 + r;
+    int first = 0; /* the first span that can reach this chunk */
+    for (int c = 0; c < w; c += 32) {
+        const int x = x0 + c + lane, end = x0 + c + 32;
+        unsigned int color = 0;
+        int covered = 0, hit = 0;
+
+        /* Every value read here is the same in every lane. */
+        for (int k = first; k < n; k++) {
+            const unsigned int *g = board_row + k * SLIDES_SPAN_WORDS;
+            const unsigned int span = g[0];
+            const int sx0 = (int)(span & 0xFFFFu), sx1 = (int)(span >> 16);
+            if (sx0 >= end)
+                break;
+            if (sx1 <= end)
+                first = k + 1;
+            hit = 1;
+            const int in = mask_of(x >= sx0) & mask_of(x < sx1);
+            const int d = x - sx0;
+            const int u = (int)g[1] + d * (int)g[3];
+            const int v = (int)g[2] + d * (int)g[4];
+            const unsigned int info = g[6];
+            const int texel = select_mask(in, (v >> 16) * (int)(info & 0xFFFFu) + (u >> 16), 0);
+            const unsigned int t = assets[g[5] + (unsigned int)texel];
+            const int show = in & mask_of(t >= 0x80000000u);
+            color = (unsigned int)select_mask(show, (int)shaded(t, info >> 16), (int)color);
+            covered |= show;
+        }
+        if (hit)
+            *target(dst + y * SLIDES_WIDTH + x, covered & mask_of(c + lane < w)) = color;
+    }
 }

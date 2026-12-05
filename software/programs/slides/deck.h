@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-enum { SLIDES_TEXT, SLIDES_IMAGE, SLIDES_RECT };                       /* kind */
+enum { SLIDES_TEXT, SLIDES_IMAGE, SLIDES_RECT, SLIDES_BOARD };        /* kind */
 enum { SLIDES_NONE, SLIDES_FADE, SLIDES_FLY, SLIDES_ZOOM };            /* effect */
 enum { SLIDES_LEFT, SLIDES_RIGHT, SLIDES_TOP, SLIDES_BOTTOM };         /* from, for SLIDES_FLY */
 enum { SLIDES_ROWS, SLIDES_PICTURE };                                  /* background */
@@ -24,7 +24,7 @@ typedef struct {
     int32_t x, y;                     /* its origin on the screen */
     int32_t bx, by, bw, bh;           /* what it covers, from the origin */
     uint32_t color;                   /* text and rect */
-    uint32_t data;                    /* image: its pixels; text: its glyph quads */
+    uint32_t data;                    /* image: its pixels; text: its glyph quads; board: its pose */
     uint32_t count;                   /* text: glyphs */
     uint32_t width, height;           /* image: its size; text: the largest glyph */
     uint32_t start_ms, duration_ms;   /* its entrance */
@@ -38,5 +38,34 @@ typedef struct {
     uint32_t first, count;            /* its elements, in drawing order */
     uint32_t length_ms;               /* until the next slide */
 } slides_slide_t;
+
+/* ---- The 3D board (board_model_3d) ------------------------------------------- */
+
+/* Where the board is on a slide: the centre of the PCB on the screen, the
+ * length of its long side in pixels, and its orientation in degrees. yaw
+ * turns it about its own up axis, tilt then leans its top towards the viewer
+ * (0: edge on, 90: face on), and roll turns the picture in the screen. It
+ * flies from where it was to this pose in fly_ms, then turns by spin degrees
+ * a second. */
+typedef struct {
+    int32_t x, y, size;
+    float yaw, tilt, roll, spin;
+    uint32_t fly_ms;
+} slides_pose_t;
+
+/* A box of the board, in millimetres from the centre of the PCB. Faces: -x,
+ * +x, -y, +y, -z, +z. A face takes its colours from texture tex[f] (0 the
+ * top, 1 the bottom, by its x and z), or is color[f] when tex[f] is -1;
+ * color[f] is the offset of that colour in the assets. */
+typedef struct {
+    float lo[3], hi[3];
+    int8_t tex[6];
+    uint32_t color[6];
+} slides_box_t;
+
+/* One mip level of a board texture: its pixels in the assets and its size. */
+typedef struct {
+    uint32_t data, width, height;
+} slides_texture_t;
 
 #endif /* SLIDES_DECK_H_TYPES */

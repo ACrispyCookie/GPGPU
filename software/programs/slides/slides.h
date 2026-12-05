@@ -19,4 +19,20 @@
 #define SLIDES_ONE    65536
 #define SLIDES_OPAQUE 256
 
+/* The 3D board. Each frame the host turns the board into spans: for every row
+ * of the rectangle it draws, the runs of pixels that show one face, left to
+ * right, in slides_board_segs from the row's entry in slides_board_rows
+ * (first span | count << 20). A span is SLIDES_SPAN_WORDS words:
+ *
+ *   0  x0 | x1 << 16      its pixels x0 <= x < x1
+ *   1  u, 2  v            the texel at the centre of pixel x0, Q16
+ *   3  du, 4  dv          the step from one pixel to the next, Q16
+ *   5  the texture: its first pixel's offset in the assets
+ *   6  its width | shade << 16 (0..256)
+ *
+ * A flat face is a texture of one pixel with du = dv = 0. */
+#define SLIDES_SPAN_WORDS 7
+#define SLIDES_ROW_SPANS  32   /* spans in a row at most */
+#define SLIDES_SPANS_MAX  (SLIDES_HEIGHT * SLIDES_ROW_SPANS)
+
 #endif /* SLIDES_H */

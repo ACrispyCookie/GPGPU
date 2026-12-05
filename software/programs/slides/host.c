@@ -5,12 +5,17 @@
  * (slides.c: the GPU cannot read a framebuffer). Then it copies to the hidden
  * framebuffer what changed since that one was last shown, and shows it.
  *
- *   slides [ms per frame] [loops]
+ *   slides [ms per frame] [loops] [keys]
  *
  * ms per frame 0 (the default) follows the clock, as on the board; a number
  * advances that many milliseconds a frame and skips the time in which nothing
  * moves, as for GPGPU_SIM_FRAMES in the simulator. loops 0 plays forever; the
- * default is once.
+ * default is once. keys 1 waits on every slide for a key on the console
+ * instead of its hold time: space, enter, n or the right arrow for the next
+ * slide, p, backspace or the left arrow for the one before, q to stop.
+ *
+ * The 3D board (board_model_3d.h) is an element too: every frame it may move, the
+ * host turns it into spans and slides_board draws them.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -19,6 +24,7 @@
 #include "slides_kernels.h"
 #include "slides_deck.h"
 #include "slides_assets.h"
+#include "board_model_3d.h"
 
 #define MAX_RECTS 24
 
@@ -27,6 +33,7 @@ typedef struct {
     int x, y;            /* origin */
     int sc;              /* scale, Q16 */
     unsigned int alpha;  /* 0..256 */
+    board_look_t board;  /* the board's pose; zero for the other elements */
 } look_t;
 
 typedef struct {
@@ -53,7 +60,10 @@ static struct {
     shown_t canvas_shows;
     stale_t stale[2];
     unsigned int *fb[2];
-    unsigned int *assets, *canvas, *old;
+    unsigned int *assets, *canvas, *old, *board_rows, *board_segs;
+    int keys;                 /* 1: wait for a key on every slide */
+    int has_last, has_from;   /* the board has been on a slide: */
+    board_look_t last, from;  /* where it was last, and where it flies from on this slide */
 } play;
 
 static uint32_t now(void)
@@ -70,9 +80,49 @@ static int ease(int p)
     return SLIDES_ONE - (int)((q * q / SLIDES_ONE) * q / SLIDES_ONE);
 }
 
+/* a - b, from -180 to 180 degrees */
+static float turn_between(float a, float b)
+{
+    float d = a - b;
+    d -= 360.0f * (float)(int)(d / 360.0f);
+    return d > 180.0f ? d - 360.0f : d < -180.0f ? d + 360.0f : d;
+}
+
+static board_look_t pose_of(const slides_element_t *e)
+{
+    const slides_pose_t *p = &slides_board_poses[e->data];
+    board_look_t b = {p->x, p->y, p->size, p->yaw, p->tilt, p->roll};
+    return b;
+}
+
+/* The board flies from play.from to its pose, then spins */
+static look_t board_at(const slides_element_t *e, uint32_t t)
+{
+    const slides_pose_t *p = &slides_board_poses[e->data];
+    board_look_t to = pose_of(e), b = to;
+    look_t l = {1, e->x, e->y, SLIDES_ONE, SLIDES_OPAQUE, {0}};
+    if (play.has_from && t < p->fly_ms) {
+        float k = (float)ease((int)((int64_t)t * SLIDES_ONE / p->fly_ms)) / (float)SLIDES_ONE;
+        const board_look_t *f = &play.from;
+        b.x = f->x + (int)((float)(to.x - f->x) * k);
+        b.y = f->y + (int)((float)(to.y - f->y) * k);
+        b.size = f->size + (int)((float)(to.size - f->size) * k);
+        b.yaw = f->yaw + (to.yaw - f->yaw) * k;
+        b.tilt = f->tilt + (to.tilt - f->tilt) * k;
+        b.roll = f->roll + (to.roll - f->roll) * k;
+    } else if (p->spin != 0.0f) {
+        uint32_t since = play.has_from ? t - p->fly_ms : t;
+        b.yaw += p->spin * (float)since / 1000.0f;
+    }
+    l.board = b;
+    return l;
+}
+
 static look_t look_at(const slides_element_t *e, uint32_t t)
 {
-    look_t l = {0, e->x, e->y, SLIDES_ONE, e->opacity};
+    if (e->kind == SLIDES_BOARD)
+        return board_at(e, t);
+    look_t l = {0, e->x, e->y, SLIDES_ONE, e->opacity, {0}};
     if (t < e->start_ms)
         return l;
     l.visible = 1;
@@ -111,6 +161,11 @@ static look_t look_at(const slides_element_t *e, uint32_t t)
 /* What an element covers on the screen, with a pixel to spare for rounding */
 static rect_t cover(const slides_element_t *e, const look_t *l)
 {
+    if (e->kind == SLIDES_BOARD) {
+        board_build(&l->board);
+        rect_t b = {board.x0, board.y0, board.x1, board.y1};
+        return b;
+    }
     rect_t r = {l->x + (int)((int64_t)e->bx * l->sc / SLIDES_ONE) - 1,
                 l->y + (int)((int64_t)e->by * l->sc / SLIDES_ONE) - 1, 0, 0};
     r.x1 = r.x0 + (int)(((int64_t)e->bw * l->sc + SLIDES_ONE - 1) / SLIDES_ONE) + 2;
@@ -150,6 +205,16 @@ static gpgpu_error_t draw_element(unsigned int *dst, const slides_element_t *e, 
         return gpgpu_launch(slides_fill, gpgpu_dim3((unsigned int)(c.x1 - c.x0 + 31) / 32, (unsigned int)(c.y1 - c.y0)),
                             dst, c.x0, c.y0, c.x1 - c.x0, NULL, e->color, l->alpha);
     }
+    case SLIDES_BOARD: {
+        uint32_t words = board_spans(&l->board, c.x0, c.y0, c.x1, c.y1);
+        gpgpu_error_t error = gpgpu_memcpy(play.board_rows, board.rows, h * 4u, GPGPU_HOST_TO_DEVICE);
+        if (error == GPGPU_SUCCESS && words)
+            error = gpgpu_memcpy(play.board_segs, board.segs, words * 4u, GPGPU_HOST_TO_DEVICE);
+        if (error != GPGPU_SUCCESS)
+            return error;
+        return gpgpu_launch(slides_board, gpgpu_dim3(1u, h), dst, (const unsigned int *)play.board_rows,
+                            (const unsigned int *)play.board_segs, (const unsigned int *)play.assets, c.x0, c.y0, (int)w);
+    }
     case SLIDES_IMAGE:
         return gpgpu_launch(slides_blit, gpgpu_dim3((w + 31) / 32, h), dst, c.x0, c.y0, (int)w, asset(e->data),
                             (int)e->width, (int)e->height, l->x, l->y, inv, l->alpha);
@@ -184,8 +249,65 @@ static gpgpu_error_t draw_rect(unsigned int *dst, const slides_slide_t *s, const
 static void looks(const slides_slide_t *s, uint32_t t, look_t *look)
 {
     memset(look, 0, sizeof(look_t) * SLIDES_MAX_ELEMENTS);
-    for (uint32_t i = 0; i < s->count; i++)
+    for (uint32_t i = 0; i < s->count; i++) {
         look[i] = look_at(&slides_elements[s->first + i], t);
+        if (slides_elements[s->first + i].kind == SLIDES_BOARD) {
+            play.last = look[i].board;
+            play.has_last = 1;
+        }
+    }
+}
+
+/* Where the board flies from on a slide: where it was, turned the short way to its pose there */
+static void board_start(const slides_slide_t *s)
+{
+    play.has_from = 0;
+    for (uint32_t i = 0; i < s->count; i++) {
+        const slides_element_t *e = &slides_elements[s->first + i];
+        if (e->kind != SLIDES_BOARD || !play.has_last)
+            continue;
+        board_look_t to = pose_of(e);
+        play.from = play.last;
+        play.from.yaw = to.yaw + turn_between(play.last.yaw, to.yaw);
+        play.from.tilt = to.tilt + turn_between(play.last.tilt, to.tilt);
+        play.from.roll = to.roll + turn_between(play.last.roll, to.roll);
+        play.has_from = 1;
+    }
+}
+
+/* What a key asks for: 1 the next slide, -1 the one before, 2 stop, 0 nothing */
+static int key_command(void)
+{
+    static int escape; /* 0, or how far into ESC [ C / ESC [ D */
+    int key;
+    while ((key = gpgpu_key()) >= 0) {
+        if (escape == 1) {
+            escape = key == '[' ? 2 : 0;
+            continue;
+        }
+        if (escape == 2) {
+            escape = 0;
+            if (key == 'C')
+                return 1;
+            if (key == 'D')
+                return -1;
+            continue;
+        }
+        switch (key) {
+        case 27:
+            escape = 1;
+            break;
+        case ' ': case '\r': case '\n': case 'n': case 'N':
+            return 1;
+        case 'p': case 'P': case 8: case 127:
+            return -1;
+        case 'q': case 'Q':
+            return 2;
+        default:
+            break;
+        }
+    }
+    return 0;
 }
 
 /* The rectangles that differ between what a framebuffer shows and `look`; -1 for all of the screen */
@@ -290,7 +412,13 @@ static uint32_t next_event(const slides_slide_t *s, uint32_t t)
 {
     uint32_t next = s->length_ms;
     for (uint32_t i = 0; i < s->count; i++) {
-        uint32_t start = slides_elements[s->first + i].start_ms;
+        const slides_element_t *e = &slides_elements[s->first + i];
+        if (e->kind == SLIDES_BOARD) {
+            const slides_pose_t *p = &slides_board_poses[e->data];
+            if (p->spin != 0.0f || (play.has_from && t < p->fly_ms))
+                return t + 1; /* it moves in every frame */
+        }
+        uint32_t start = e->start_ms;
         if (start > t && start < next)
             next = start;
     }
@@ -328,24 +456,38 @@ static gpgpu_error_t crossfade(int slide)
     return error;
 }
 
-static gpgpu_error_t present(int slide)
+/* Play a slide; *command is what comes next: 1 the next slide, -1 the one before, 2 stop */
+static gpgpu_error_t present(int slide, int *command)
 {
     const slides_slide_t *s = &slides_deck[slide];
     gpgpu_error_t error = GPGPU_SUCCESS;
 
+    *command = 1;
+    board_start(s);
     if (s->transition == SLIDES_CROSSFADE)
         error = crossfade(slide);
     else
         play.canvas_shows.slide = -1; /* drawn in full */
     const uint32_t start = now();
+    const unsigned int frames = play.frames;
+    const uint32_t clock = gpgpu_time_ms();
     for (uint32_t t = 0; error == GPGPU_SUCCESS; t = now() - start) {
-        if (t > s->length_ms)
+        if (play.keys) {
+            int key = key_command();
+            if (key) {
+                *command = key;
+                break;
+            }
+        } else if (t > s->length_ms) {
             t = s->length_ms;
+        }
         if (!frame(slide, t, &error) && play.frame_ms)
             play.virtual_ms = start + next_event(s, t); /* nothing moves until then */
-        if (t >= s->length_ms)
+        if (!play.keys && t >= s->length_ms)
             break;
     }
+    gpgpu_printf("slides: slide %d: %u frames in %u ms\n", slide + 1, play.frames - frames,
+                 (unsigned)(gpgpu_time_ms() - clock));
     return error;
 }
 
@@ -353,30 +495,40 @@ int gpgpu_main(int argc, char **argv)
 {
     play.frame_ms = argc > 1 ? (unsigned int)strtoul(argv[1], NULL, 0) : 0u;
     unsigned int loops = argc > 2 ? (unsigned int)strtoul(argv[2], NULL, 0) : 1u;
+    play.keys = argc > 3 ? (int)strtol(argv[3], NULL, 0) : 0;
 
     play.fb[0] = gpgpu_framebuffer(0), play.fb[1] = gpgpu_framebuffer(1);
     play.assets = gpgpu_symbol_address(slides_sym_slides_assets);
     play.canvas = gpgpu_symbol_address(slides_sym_slides_canvas);
     play.old = gpgpu_symbol_address(slides_sym_slides_old);
+    play.board_rows = gpgpu_symbol_address(slides_sym_slides_board_rows);
+    play.board_segs = gpgpu_symbol_address(slides_sym_slides_board_segs);
     play.canvas_shows.slide = -1;
     play.front = 1;
     GPGPU_CHECK(gpgpu_memcpy_to_symbol(slides_sym_slides_assets, slides_asset_data, sizeof slides_asset_data, 0));
 
     play.start_ms = gpgpu_time_ms();
     const uint32_t started = gpgpu_time_ms();
-    for (unsigned int loop = 0; loops == 0 || loop < loops; loop++)
-        for (int slide = 0; slide < SLIDES_COUNT; slide++) {
-            gpgpu_printf("slides: slide %d of %d (%u frames so far)\n", slide + 1, SLIDES_COUNT, play.frames);
-            gpgpu_error_t error = present(slide);
-            if (error != GPGPU_SUCCESS) {
-                gpgpu_fault_t fault;
-                gpgpu_printf("slides: slide %d: %s\n", slide + 1, gpgpu_error_string(error));
-                if (gpgpu_get_fault(&fault) == GPGPU_SUCCESS && fault.cause != GPGPU_CAUSE_NONE)
-                    gpgpu_printf("slides: cause %d, pc 0x%x, lanes 0x%08x, kinds 0x%x %s\n", (int)fault.cause,
-                                 (unsigned)fault.pc, (unsigned)fault.lanes, (unsigned)fault.kinds, fault.detail);
-                return 1;
-            }
+    unsigned int loop = 0;
+    for (int slide = 0, command = 1; command != 2;) {
+        gpgpu_printf("slides: slide %d of %d (%u frames so far)\n", slide + 1, SLIDES_COUNT, play.frames);
+        gpgpu_error_t error = present(slide, &command);
+        if (error != GPGPU_SUCCESS) {
+            gpgpu_fault_t fault;
+            gpgpu_printf("slides: slide %d: %s\n", slide + 1, gpgpu_error_string(error));
+            if (gpgpu_get_fault(&fault) == GPGPU_SUCCESS && fault.cause != GPGPU_CAUSE_NONE)
+                gpgpu_printf("slides: cause %d, pc 0x%x, lanes 0x%08x, kinds 0x%x %s\n", (int)fault.cause,
+                             (unsigned)fault.pc, (unsigned)fault.lanes, (unsigned)fault.kinds, fault.detail);
+            return 1;
         }
+        if (command == -1) {
+            slide = slide > 0 ? slide - 1 : 0;
+        } else if (command == 1 && ++slide == SLIDES_COUNT) {
+            slide = 0;
+            if (loops != 0 && ++loop == loops)
+                break;
+        }
+    }
     uint32_t elapsed = gpgpu_time_ms() - started;
     gpgpu_printf("slides: %d slides, %u frames in %u ms\n", SLIDES_COUNT, play.frames, (unsigned)elapsed);
     return 0;

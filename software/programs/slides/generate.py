@@ -23,10 +23,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1280, 720
 QUAD_WORDS = 5
-KINDS = {"text": 0, "image": 1, "rect": 2}
+KINDS = {"text": 0, "image": 1, "rect": 2, "board": 3}
 EFFECTS = {"none": 0, "fade": 1, "fly": 2, "zoom": 3}
 SIDES = {"left": 0, "right": 1, "top": 2, "bottom": 3}
 TRANSITIONS = {"cut": 0, "fade": 1}
+VALIGN = {"top": 0.0, "middle": 0.5, "bottom": 1.0}
+LINE_ENDS = ("none", "arrow")
+SUPERSAMPLE = 4  # lines and dashed borders are drawn this much larger, then scaled down
 
 DEFAULTS = {
     "background": {"gradient": ["#0b1026", "#1d1648"]},
@@ -38,6 +41,7 @@ DEFAULTS = {
     "enter": {"effect": "none", "duration": 500, "delay": 0, "from": "left", "fade": True},
     "step_wait": 1200,
     "hold": 3000,
+    "board": {"fly": 1200},
 }
 STYLES = {
     "title": {"font": "fonts/NotoSans-Bold.ttf", "size": 64},
@@ -61,6 +65,11 @@ def color(value, where: str) -> int:
         except ValueError:
             pass
     raise DeckError(f"{where}: a colour is \"#rrggbb\", not {value!r}")
+
+
+def fill(value, where: str) -> int | None:
+    """A colour, or None for "none"."""
+    return None if str(value).strip() == "none" else color(value, where)
 
 
 def number(value, where: str, low: float | None = None) -> float:
@@ -130,10 +139,12 @@ class Font:
             if width is None:
                 lines.append(paragraph)
                 continue
-            line = ""
+            indent = paragraph[:len(paragraph) - len(paragraph.lstrip(" "))]  # code keeps its indentation
+            paragraph = paragraph.lstrip(" ")
+            line = indent
             for word in paragraph.split(" "):
-                candidate = f"{line} {word}" if line else word
-                if line and self.width(candidate) > width:
+                candidate = f"{line} {word}" if line.strip() else line + word
+                if line.strip() and self.width(candidate) > width:
                     lines.append(line)
                     line = word
                 else:
@@ -231,13 +242,71 @@ def cover(image: Image.Image) -> Image.Image:
     return image.crop((left, top, left + WIDTH, top + HEIGHT))
 
 
+def coverage(width: int, height: int, draw) -> Image.Image:
+    """An 8-bit coverage map: draw(ImageDraw, scale) at SUPERSAMPLE times the size, then scaled down."""
+    image = Image.new("L", (width * SUPERSAMPLE, height * SUPERSAMPLE), 0)
+    draw(ImageDraw.Draw(image), SUPERSAMPLE)
+    return image.resize((width, height), Image.LANCZOS)
+
+
+def tinted(alpha: Image.Image, rgb: int) -> Image.Image:
+    image = Image.new("RGBA", alpha.size, (rgb >> 16, (rgb >> 8) & 255, rgb & 255, 255))
+    image.putalpha(alpha)
+    return image
+
+
+def draw_line(p0, p1, width: float, rgb: int, start: str, end: str):
+    """A line from p0 to p1 with an arrowhead at either end: the image and its top-left on the screen."""
+    head_length, head_half = max(8.0, 3.6 * width), max(4.0, 1.9 * width)
+    margin = head_half + width + 2
+    x0, y0 = math.floor(min(p0[0], p1[0]) - margin), math.floor(min(p0[1], p1[1]) - margin)
+    x1, y1 = math.ceil(max(p0[0], p1[0]) + margin), math.ceil(max(p0[1], p1[1]) + margin)
+    length = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) or 1.0
+    ux, uy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+
+    def draw(d: ImageDraw.ImageDraw, k: int) -> None:
+        def at(x, y):
+            return ((x - x0) * k, (y - y0) * k)
+        a, b = list(p0), list(p1)
+        for tip, sign, kind in ((p0, 1, start), (p1, -1, end)):
+            if kind != "arrow":
+                continue
+            bx, by = tip[0] + sign * ux * head_length, tip[1] + sign * uy * head_length
+            d.polygon([at(*tip), at(bx - uy * head_half, by + ux * head_half), at(bx + uy * head_half, by - ux * head_half)],
+                      fill=255)
+            inner = (tip[0] + sign * ux * head_length * 0.8, tip[1] + sign * uy * head_length * 0.8)
+            if tip is p0:
+                a = list(inner)
+            else:
+                b = list(inner)
+        d.line([at(*a), at(*b)], fill=255, width=max(1, round(width * k)))
+
+    return tinted(coverage(x1 - x0, y1 - y0, draw), rgb), x0, y0
+
+
+def draw_dashed_border(w: int, h: int, width: float, dash: float, rgb: int) -> Image.Image:
+    """The dashed outline of a w x h box, inside it."""
+    def draw(d: ImageDraw.ImageDraw, k: int) -> None:
+        half = width * k / 2
+        corners = [(half, half), (w * k - half, half), (w * k - half, h * k - half), (half, h * k - half)]
+        for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]):
+            length = math.hypot(bx - ax, by - ay)
+            n = max(1, round(length / (2 * dash * k)))
+            step = length / n
+            for i in range(n):
+                f0, f1 = i * step / length, (i * step + step / 2) / length
+                d.line([(ax + (bx - ax) * f0, ay + (by - ay) * f0), (ax + (bx - ax) * f1, ay + (by - ay) * f1)],
+                       fill=255, width=max(1, round(width * k)))
+    return tinted(coverage(w, h, draw), rgb)
+
+
 class Deck:
     def __init__(self, source: dict) -> None:
         if not isinstance(source, dict) or not isinstance(source.get("slides"), list) or not source["slides"]:
             raise DeckError("slides.yaml: a mapping with a list of slides")
         given = source.get("defaults") or {}
         self.defaults = {**DEFAULTS, **given}
-        for key in ("enter", "transition"):  # mappings: what is given replaces only its keys
+        for key in ("enter", "transition", "board"):  # mappings: what is given replaces only its keys
             if isinstance(given.get(key), dict):
                 self.defaults[key] = {**DEFAULTS[key], **given[key]}
         self.assets = Assets()
@@ -245,6 +314,9 @@ class Deck:
         self.styles = {**STYLES, **(source.get("styles") or {})}
         self.slides: list[dict] = []
         self.elements: list[dict] = []
+        self.poses: list[dict] = []
+        self.board: dict | None = None  # the model, once an element uses it
+        self.colors: dict[int, int] = {}
         for index, slide in enumerate(source["slides"], 1):
             self.add_slide(slide, f"slide {index}")
 
@@ -331,20 +403,23 @@ class Deck:
     def add_element(self, element: dict, where: str) -> None:
         if not isinstance(element, dict):
             raise DeckError(f"{where}: an element is a mapping")
-        kinds = [kind for kind in ("text", "bullets", "image", "rect") if kind in element]
+        kinds = [kind for kind in ("text", "bullets", "image", "rect", "line", "board") if kind in element]
         if len(kinds) != 1:
-            raise DeckError(f"{where}: an element has one of text, bullets, image or rect")
+            raise DeckError(f"{where}: an element has one of text, bullets, image, rect, line or board")
         kind = kinds[0]
         enter = self.enter(element.get("enter"), where)
         step = int(number(element.get("step", 0), f"{where}: step", 0))
         opacity = number(element.get("opacity", 1.0), f"{where}: opacity", 0)
         common = {"effect": EFFECTS[enter["effect"]], "from": SIDES[enter["from"]], "fade": int(bool(enter["fade"])),
                   "step": step, "opacity": min(256, round(256 * opacity)), "delay": int(enter["delay"]),
-                  "duration_ms": int(enter["duration"]), "color": color(element.get("color", self.defaults["color"]), where),
-                  "data": 0, "count": 0, "width": 0, "height": 0}
+                  "duration_ms": int(enter["duration"]), "color": 0, "data": 0, "count": 0, "width": 0, "height": 0}
+        paint = fill(element.get("color", self.defaults["color"]), where)
+        if paint is not None:
+            common["color"] = paint
 
         if kind in ("text", "bullets"):
-            font = self.font(element.get("style", self.defaults["style"]), where)
+            style = element.get("style", self.defaults["style"])
+            font = self.font(style, where)
             width = element.get("width")
             width = None if width is None else number(width, f"{where}: width", 1)
             align = element.get("align", self.defaults["align"])
@@ -352,29 +427,43 @@ class Deck:
                 raise DeckError(f"{where}: align is left, center or right")
             spacing = number(element.get("line_spacing", self.defaults["line_spacing"]), f"{where}: line_spacing", 0.5)
             if kind == "text":
-                items = [(str(element["text"]), 0.0, None)]
+                # one paragraph, or a list of them: a string, or {text, style, color}
+                paragraphs = element["text"] if isinstance(element["text"], list) else [element["text"]]
+                items = []
+                for paragraph in paragraphs:
+                    spec = paragraph if isinstance(paragraph, dict) else {"text": paragraph}
+                    items.append((str(spec.get("text", "")), 0.0, None, self.font(spec.get("style", style), where),
+                                  fill(spec.get("color", element.get("color", self.defaults["color"])), where)))
+                default_gap = 0
             else:
                 marker = str(element.get("marker", "•"))
                 indent = font.width(marker + " ")
-                items = [(str(item), indent, marker) for item in element["bullets"] or []]
-            gap = number(element.get("gap", round(font.line * 0.4)), f"{where}: gap", 0)
+                items = [(str(item), indent, marker, font, common["color"]) for item in element["bullets"] or []]
+                default_gap = round(font.line * 0.4)
+            gap = number(element.get("gap", default_gap), f"{where}: gap", 0)
             stagger = int(number(element.get("stagger", 0), f"{where}: stagger", 0))
             each_step = bool(element.get("one_step_each", False))
             laid = []
-            for text, indent, marker in items:
-                quads, box, height = layout_text(font, text, width, align, spacing, indent)
+            for text, indent, marker, item_font, item_color in items:
+                quads, box, height = layout_text(item_font, text, width, align, spacing, indent)
                 if marker:
-                    marker_quads, _, _ = layout_text(font, marker, None, "left", spacing)
+                    marker_quads, _, _ = layout_text(item_font, marker, None, "left", spacing)
                     quads = marker_quads + quads
-                laid.append((quads, box, height))
-            total = sum(h for _, _, h in laid) + gap * (len(laid) - 1)
-            box_width = max((b for _, b, _ in laid), default=1)
+                laid.append((quads, box, height, item_color))
+            total = sum(h for _, _, h, _ in laid) + gap * (len(laid) - 1)
+            box_width = max((b for _, b, _, _ in laid), default=1)
             x = self.place(element.get("x"), box_width, WIDTH, f"{where}: x")
             y = self.place(element.get("y"), round(total), HEIGHT, f"{where}: y")
-            for n, (quads, box, height) in enumerate(laid):
+            if element.get("height") is not None:  # placed inside a box of this height
+                valign = element.get("valign", "top")
+                if valign not in VALIGN:
+                    raise DeckError(f"{where}: valign is top, middle or bottom")
+                y += (number(element["height"], f"{where}: height", 0) - total) * VALIGN[valign]
+            for n, (quads, box, height, item_color) in enumerate(laid):
                 x0, y0, bw, bh = bounds(quads, box, height)
                 words = [w & 0xFFFFFFFF for q in quads for w in q]
                 self.elements.append({**common, "kind": KINDS["text"], "x": x, "y": round(y), "bx": x0, "by": y0,
+                                      "color": item_color if item_color is not None else 0,
                                       "bw": bw, "bh": bh, "data": self.assets.add_words(words), "count": len(quads),
                                       "width": max((q[2] for q in quads), default=1),
                                       "height": max((q[3] for q in quads), default=1),
@@ -393,12 +482,100 @@ class Deck:
                                   "width": image.width, "height": image.height})
             return
 
+        if kind == "line":
+            line = element["line"] or {}
+            ends = [line.get(end, "none") for end in ("start", "end")]
+            if any(end not in LINE_ENDS for end in ends):
+                raise DeckError(f"{where}: start and end are none or arrow")
+            points = []
+            for key in ("from", "to"):
+                point = line.get(key)
+                if not isinstance(point, list) or len(point) != 2:
+                    raise DeckError(f"{where}: line {key} is [x, y]")
+                points.append([number(v, f"{where}: line {key}") for v in point])
+            image, x, y = draw_line(*points, number(line.get("width", 2), f"{where}: line width", 0.5), common["color"],
+                                    *ends)
+            self.add_image(common, image, x, y)
+            return
+
+        if kind == "board":
+            self.add_board(element, common, where)
+            return
+
         rect = element["rect"] or {}
         w = int(number(rect.get("width", 100), f"{where}: rect width", 1))
         h = int(number(rect.get("height", 100), f"{where}: rect height", 1))
         x = self.place(element.get("x"), w, WIDTH, f"{where}: x")
         y = self.place(element.get("y"), h, HEIGHT, f"{where}: y")
-        self.elements.append({**common, "kind": KINDS["rect"], "x": x, "y": y, "bx": 0, "by": 0, "bw": w, "bh": h})
+        if paint is not None:
+            self.elements.append({**common, "kind": KINDS["rect"], "x": x, "y": y, "bx": 0, "by": 0, "bw": w, "bh": h})
+        border = element.get("border")
+        if border is None:
+            return
+        if not isinstance(border, dict):
+            raise DeckError(f"{where}: border is a mapping with color, width and dash")
+        line = color(border.get("color", self.defaults["color"]), f"{where}: border")
+        bw = number(border.get("width", 1), f"{where}: border width", 0.5)
+        dash = number(border.get("dash", 0), f"{where}: border dash", 0)
+        if dash:
+            self.add_image(common, draw_dashed_border(w, h, bw, dash, line), x, y)
+            return
+        t = max(1, round(bw))
+        for bx, by, bwidth, bheight in ((x, y, w, t), (x, y + h - t, w, t), (x, y, t, h), (x + w - t, y, t, h)):
+            self.elements.append({**common, "kind": KINDS["rect"], "color": line, "x": bx, "y": by, "bx": 0, "by": 0,
+                                  "bw": bwidth, "bh": bheight})
+
+    def add_image(self, common: dict, image: Image.Image, x: int, y: int) -> None:
+        self.elements.append({**common, "kind": KINDS["image"], "x": x, "y": y, "bx": 0, "by": 0,
+                              "bw": image.width, "bh": image.height, "data": self.assets.add_words(image_words(image)),
+                              "width": image.width, "height": image.height})
+
+    def color_word(self, rgb: int) -> int:
+        """The offset of an opaque colour in the assets, for a board face."""
+        if rgb not in self.colors:
+            self.colors[rgb] = self.assets.add_words([0xFF000000 | rgb])
+        return self.colors[rgb]
+
+    def load_board(self) -> dict:
+        import board_model_3d as model
+
+        textures = []
+        for path, levels in zip(model.TEXTURES, model.LEVELS):
+            image = Image.open(path).convert("RGBA")
+            mips = []
+            for level in range(max(model.LEVELS)):
+                if 0 < level < levels:
+                    image = image.resize((max(1, image.width // 2), max(1, image.height // 2)), Image.LANCZOS)
+                if level < levels:
+                    entry = (self.assets.add_words(image_words(image)), image.width, image.height)
+                mips.append(entry)  # past its last level, a texture repeats it
+            textures.append(mips)
+        cx, cy, cz = model.CENTRE
+        boxes = []
+        for name, lo, hi, side, faces in model.BOXES:
+            tex = [0 if face == "+y" else 1 if (name == "pcb" and face == "-y") else -1 for face in model.FACES]
+            colors = [self.color_word(color(faces.get(face, side), f"board_model_3d: {name}")) for face in model.FACES]
+            boxes.append({"lo": (lo[0] - cx, lo[1] - cy, lo[2] - cz), "hi": (hi[0] - cx, hi[1] - cy, hi[2] - cz),
+                          "tex": tex, "color": colors})
+        x0, x1, z0, z1 = model.TEXTURE_RECT
+        return {"textures": textures, "boxes": boxes, "rect": (x0 - cx, x1 - cx, z0 - cz, z1 - cz),
+                "levels": max(model.LEVELS)}
+
+    def add_board(self, element: dict, common: dict, where: str) -> None:
+        if self.board is None:
+            self.board = self.load_board()
+        spec = element["board"] or {}
+        if not isinstance(spec, dict):
+            raise DeckError(f"{where}: board is a mapping: size, yaw, tilt, roll, spin, fly")
+        fly = self.defaults["board"].get("fly", 1200)
+        pose = {"x": self.place(element.get("x", "center"), 0, WIDTH, f"{where}: x"),
+                "y": self.place(element.get("y", "center"), 0, HEIGHT, f"{where}: y"),
+                "size": int(number(spec.get("size", 400), f"{where}: board size", 1)),
+                **{key: float(number(spec.get(key, 0), f"{where}: board {key}")) for key in ("yaw", "tilt", "roll", "spin")},
+                "fly_ms": int(number(spec.get("fly", fly), f"{where}: board fly", 0))}
+        self.poses.append(pose)
+        self.elements.append({**common, "kind": KINDS["board"], "effect": EFFECTS["none"], "x": pose["x"],
+                              "y": pose["y"], "bx": 0, "by": 0, "bw": 0, "bh": 0, "data": len(self.poses) - 1})
 
 
 def c_words(words: list[int]) -> str:
@@ -406,6 +583,29 @@ def c_words(words: list[int]) -> str:
     for i in range(0, len(words), 8):
         lines.append("    " + ", ".join(f"0x{w:08x}u" for w in words[i:i + 8]) + ",")
     return "\n".join(lines)
+
+
+def c_float(value: float) -> str:
+    return f"{float(value)!r}f"
+
+
+def board_tables(deck: Deck) -> list[str]:
+    """The poses of the board elements, and the board's boxes and textures (deck.h)."""
+    board = deck.board or {"boxes": [{"lo": (0, 0, 0), "hi": (0, 0, 0), "tex": [-1] * 6, "color": [0] * 6}],
+                           "textures": [[(0, 1, 1)], [(0, 1, 1)]], "rect": (0, 1, 0, 1)}
+    poses = deck.poses or [{"x": 0, "y": 0, "size": 1, "yaw": 0, "tilt": 0, "roll": 0, "spin": 0, "fly_ms": 0}]
+    lines = [f"static const slides_pose_t slides_board_poses[{len(poses)}] = {{"]
+    lines += [f"    {{{p['x']}, {p['y']}, {p['size']}, " + ", ".join(c_float(p[k]) for k in ("yaw", "tilt", "roll", "spin"))
+              + f", {p['fly_ms']}u}}," for p in poses]
+    lines += ["};", "", f"static const slides_box_t slides_board_boxes[{len(board['boxes'])}] = {{"]
+    for b in board["boxes"]:
+        lines.append("    {{" + ", ".join(map(c_float, b["lo"])) + "}, {" + ", ".join(map(c_float, b["hi"])) + "}, {"
+                     + ", ".join(map(str, b["tex"])) + "}, {" + ", ".join(f"{c}u" for c in b["color"]) + "}},")
+    lines += ["};", "", f"static const slides_texture_t slides_board_textures[2][{len(board['textures'][0])}] = {{"]
+    lines += ["    {" + ", ".join(f"{{{d}u, {w}u, {h}u}}" for d, w, h in mips) + "}," for mips in board["textures"]]
+    lines += ["};", "", "/* x0, x1, z0, z1 of the board textures, in mm from the centre of the PCB */",
+              "static const float slides_board_rect[4] = {" + ", ".join(map(c_float, board["rect"])) + "};", ""]
+    return lines
 
 
 def write(deck: Deck, output: Path) -> None:
@@ -417,6 +617,8 @@ def write(deck: Deck, output: Path) -> None:
         f"#define SLIDES_ASSET_WORDS {len(words)}\n"
         f"#define SLIDES_COUNT {len(deck.slides)}\n"
         f"#define SLIDES_MAX_ELEMENTS {max(max(s['count'] for s in deck.slides), 1)}\n"
+        f"#define SLIDES_BOARD_BOXES {len(deck.board['boxes']) if deck.board else 0}\n"
+        f"#define SLIDES_BOARD_LEVELS {deck.board['levels'] if deck.board else 1}\n"
         "#endif\n", encoding="utf-8")
 
     element_fields = ("kind", "effect", "from", "fade", "step", "opacity", "x", "y", "bx", "by", "bw", "bh", "color",
@@ -429,6 +631,7 @@ def write(deck: Deck, output: Path) -> None:
     lines += ["};", "", f"static const slides_element_t slides_elements[{len(elements)}] = {{"]
     lines += ["    {" + ", ".join(f"{e[f]}u" if f == "color" else str(e[f]) for f in element_fields) + "}," for e in elements]
     lines += ["};", ""]
+    lines += board_tables(deck)
     (output / "slides_deck.h").write_text("\n".join(lines), encoding="utf-8")
 
     (output / "slides_assets.h").write_text(
