@@ -32,14 +32,14 @@ data    = ~/Desktop/for-report-gpgpu/llm-data/wsmol_chat.bin @ 0x08000000
 
 [app]
 title   = TinyStories 15M
-info    = A 15M-parameter story model, about 3.6 tokens/s with the live view. q: menu
+info    = A 15M-parameter story model, with the live view. q: menu
 program = llm
 args    = 200 - 0 - 0 1 hold
 data    = ~/Desktop/for-report-gpgpu/llm-data/w15M.bin @ 0x08000000
 
 [app]
 title   = TinyStories 260K
-info    = The smallest model, about 37 tokens/s with the live view. q: menu
+info    = The smallest model, with the live view. q: menu
 program = llm
 args    = 255 - 0 - 0 1 hold
 data    = ~/Desktop/for-report-gpgpu/llm-data/w260K.bin @ 0x08000000
@@ -67,7 +67,7 @@ sim     = 2
 
 [app]
 title   = Ripple
-info    = Full-screen pattern, about 20 frames/s. Any key: menu
+info    = Full-screen pattern. Any key: menu
 program = ripple
 args    = 0
 sim     = 2
