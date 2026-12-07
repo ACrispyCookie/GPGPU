@@ -22,4 +22,13 @@ int gpgpu_loader_load(const char *entry, const char *segments);
  * by spaces. Returns the program's status, or -1 if nothing is loaded. */
 int gpgpu_loader_run(char *line);
 
+/* For the SD card loader (gpgpu_sd.c), which writes the segments itself. */
+#include "xil_types.h"
+/* Run the loaded program with argv[0] its name; returns its status. */
+int gpgpu_loader_run_argv(u32 argc, char *const *argv);
+/* Whether [address, address + size) lies in the program region. */
+int gpgpu_loader_in_program(u32 address, u32 size);
+/* The entry of the program just written into the program region; 0 forgets it. */
+void gpgpu_loader_set_entry(u32 entry);
+
 #endif /* GPGPU_LOADER_H */

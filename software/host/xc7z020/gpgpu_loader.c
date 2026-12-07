@@ -174,31 +174,31 @@ int gpgpu_loader_load(const char *entry_text, const char *segments_text)
 
 /* ---- Running ----------------------------------------------------------- */
 
-int gpgpu_loader_run(char *line)
+/* Write argv into the boot record, jump to the loaded program and return its
+ * status (gpgpu_loader_run and the SD menu). */
+static int run_loaded(u32 argc, char *const *argv)
 {
     volatile gpgpu_boot_record_t *boot = GPGPU_BOOT_RECORD;
+    u32 used = 0;
 
     if (loaded_entry == 0U) {
         xil_printf("ERROR: no program is loaded: use `load` first\r\n");
         return -1;
     }
-
-    /* The arguments: tokens separated by spaces, each copied with its '\0'. */
-    u32 argc = 0, used = 0;
-    for (char *token = strtok(line, " \t"); token != NULL; token = strtok(NULL, " \t")) {
-        u32 length = (u32)strlen(token) + 1U;
-        if (argc == GPGPU_BOOT_MAX_ARGS || used + length > GPGPU_BOOT_ARGS_BYTES) {
-            xil_printf("ERROR: at most %u arguments and %u bytes\r\n", GPGPU_BOOT_MAX_ARGS, GPGPU_BOOT_ARGS_BYTES);
+    if (argc == 0U || argc > GPGPU_BOOT_MAX_ARGS) {
+        xil_printf("ERROR: 1 to %u arguments, the first the program's name\r\n", GPGPU_BOOT_MAX_ARGS);
+        return -1;
+    }
+    /* Each argument copied with its '\0'. */
+    for (u32 n = 0; n < argc; n++) {
+        u32 length = (u32)strlen(argv[n]) + 1U;
+        if (used + length > GPGPU_BOOT_ARGS_BYTES) {
+            xil_printf("ERROR: at most %u bytes of arguments\r\n", GPGPU_BOOT_ARGS_BYTES);
             return -1;
         }
         for (u32 i = 0; i < length; i++)
-            boot->args[used + i] = token[i];
+            boot->args[used + i] = argv[n][i];
         used += length;
-        argc++;
-    }
-    if (argc == 0U) {
-        xil_printf("ERROR: usage: run <name> [arguments]\r\n");
-        return -1;
     }
     boot->argc = argc;
     boot->status = 0;
@@ -215,4 +215,38 @@ int gpgpu_loader_run(char *line)
         xil_printf("ERROR: GPGPU initialization after the program failed\r\n");
     xil_printf("RUN_RETURN %d\r\n", status);
     return status;
+}
+
+int gpgpu_loader_run(char *line)
+{
+    char *argv[GPGPU_BOOT_MAX_ARGS];
+    u32 argc = 0;
+
+    for (char *token = strtok(line, " \t"); token != NULL; token = strtok(NULL, " \t")) {
+        if (argc == GPGPU_BOOT_MAX_ARGS) {
+            xil_printf("ERROR: at most %u arguments\r\n", GPGPU_BOOT_MAX_ARGS);
+            return -1;
+        }
+        argv[argc++] = token;
+    }
+    if (argc == 0U) {
+        xil_printf("ERROR: usage: run <name> [arguments]\r\n");
+        return -1;
+    }
+    return run_loaded(argc, argv);
+}
+
+int gpgpu_loader_run_argv(u32 argc, char *const *argv)
+{
+    return run_loaded(argc, argv);
+}
+
+int gpgpu_loader_in_program(u32 address, u32 size)
+{
+    return in_program(address, size);
+}
+
+void gpgpu_loader_set_entry(u32 entry)
+{
+    loaded_entry = in_program(entry, 4U) ? entry : 0U;
 }
