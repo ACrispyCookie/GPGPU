@@ -2,7 +2,10 @@
  * llm: the host program. Runs a llama2.c model (weights.bin, from tools/llm.py
  * export) on the GPU one token at a time, greedily, and prints the story.
  *
- *   gpgpu_main([tokens [weights.bin [trace_tokens trace.bin [profile [display [frame.ppm]]]]]] [q=question])
+ *   gpgpu_main([tokens [weights.bin [trace_tokens trace.bin [profile [display [frame.ppm]]]]]] [q=question] [hold])
+ *
+ * q on the console stops the generation. With hold, the finished answer stays
+ * on the screen until q (the SD card's menu starts it so).
  *
  * tokens: how many to generate (default 64). weights.bin is read into GMEM at
  * LLM_WEIGHTS in the simulator; on the board it must be there already (the
@@ -613,9 +616,11 @@ int gpgpu_main(int argc, char **argv)
     /* q=question anywhere: taken out before the positional arguments */
     static char question[256];
     static char *args[16];
-    int n_args = 0, stop_display = 0;
+    int n_args = 0, stop_display = 0, hold = 0, stopped = 0;
     for (int i = 0; i < argc; i++) {
-        if (strcmp(argv[i], "stopdisplay") == 0) {
+        if (strcmp(argv[i], "hold") == 0) {
+            hold = 1; /* after the answer, wait for q */
+        } else if (strcmp(argv[i], "stopdisplay") == 0) {
             stop_display = 1; /* halt the display DMA, so DDR can be loaded over JTAG */
         } else if (strncmp(argv[i], "q=", 2) == 0) {
             strncpy(question, argv[i] + 2, sizeof question - 1);
@@ -757,8 +762,13 @@ int gpgpu_main(int argc, char **argv)
                 gpgpu_printf("[prompt in %u ms]\nSmolLM2: ", (unsigned)t_prompt);
             disp.prompt_done = disp.prompt_n = 0; /* the answer replaces the progress line */
         }
-        /* d: the display off or on */
+        /* d: the display off or on; q: stop */
         int key = gpgpu_key();
+        if (key == 'q' || key == 'Q') {
+            gpgpu_printf("\n[stopped]\n");
+            stopped = 1; /* straight back: no hold */
+            break;
+        }
         if (key == 'd' || key == 'D') {
             display = !display;
             gpgpu_printf("\n[display %s]\n", display ? "on" : "off");
@@ -839,5 +849,14 @@ int gpgpu_main(int argc, char **argv)
         fclose(trace);
     unsigned centi = ms ? (unsigned)(100000u * (unsigned)n / ms) : 0u; /* tokens/s x 100, no float printf */
     gpgpu_printf("\n[%d tokens in %u ms: %u.%02u tokens/s]\n", n, (unsigned)ms, centi / 100u, centi % 100u);
+#ifdef SDT
+    if (hold && !stopped) { /* the answer stays on the screen until q */
+        gpgpu_printf("[q: back to the menu]\n");
+        for (int key = gpgpu_key(); key != 'q' && key != 'Q'; key = gpgpu_key()) {
+        }
+    }
+#else
+    (void)hold, (void)stopped;
+#endif
     return 0;
 }

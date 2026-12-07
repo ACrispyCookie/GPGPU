@@ -43,6 +43,7 @@ class App:
     info: str = ""
     program: str = ""
     args: str = ""
+    sim: str = ""         # arguments of a short run in the simulator (sim_check.py); not on the card
     data: Path | None = None
     data_address: int = 0
     line: int = 0
@@ -62,7 +63,7 @@ def parse_manifest(path: Path) -> list[App]:
             sys.exit(f"{path}:{number}: expected [app] or key = value: {text}")
         key, value = (part.strip() for part in text.split("=", 1))
         app = apps[-1]
-        if key in ("title", "info", "program", "args"):
+        if key in ("title", "info", "program", "args", "sim"):
             setattr(app, key, value)
         elif key == "data":
             if "@" not in value:

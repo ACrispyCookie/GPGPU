@@ -22,4 +22,5 @@ fi
 for p in "${programs[@]}"; do
     ./gpgpu software "programs:$p:host" --plain # <p>_a9.elf, loaded by the monitor
 done
+python3 tools/sd/sim_check.py                # every kernel in the simulator: no lane divergence
 python3 tools/sd/make_sd.py "$@"           # any other arguments go to make_sd.py

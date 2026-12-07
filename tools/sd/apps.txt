@@ -7,37 +7,41 @@
 #   args    = gpgpu_main's arguments after the name, separated by spaces
 #   data    = <file on this PC> @ <DDR address>: loaded before the program
 #             starts, and kept in DDR while nothing overwrites it
+#   sim     = arguments of a short run in the simulator, which
+#             tools/sd/sim_check.py makes before the card (once per program)
 #
 # The menu keys (UART console): Up/Down, Enter, 1..9, m for the monitor.
-# Every program here returns to the menu: the slides on q, the animations on
-# any key, the LLM when its answer is complete.
+# Every program here returns to the menu: the slides and the LLM on q (the LLM
+# keeps its answer on the screen until then: hold), the animations on any key.
 
 [app]
 title   = The presentation
 info    = Slides, text and the 3D board, all drawn by the GPU. Space/arrows: next/back, q: menu
 program = slides
 args    = 0 0 1
+sim     = 400 1
 
 [app]
 title   = Chat with SmolLM2-135M
-info    = A 135M-parameter LLM, int8, every layer on the GPU. Type a question, Enter
+info    = A 135M-parameter LLM, int8, every layer on the GPU. Type a question, Enter. q: menu
 program = llm
-# tokens, -, trace, -, profile, display
-args    = 64 - 0 - 0 1
+# tokens, -, trace, -, profile, display; hold: the answer stays until q
+args    = 64 - 0 - 0 1 hold
+sim     = 4 ~/Desktop/for-report-gpgpu/llm-data/w260K.bin
 data    = ~/Desktop/for-report-gpgpu/llm-data/wsmol_chat.bin @ 0x08000000
 
 [app]
 title   = TinyStories 15M
-info    = A 15M-parameter story model, about 3.6 tokens/s with the live view
+info    = A 15M-parameter story model, about 3.6 tokens/s with the live view. q: menu
 program = llm
-args    = 200 - 0 - 0 1
+args    = 200 - 0 - 0 1 hold
 data    = ~/Desktop/for-report-gpgpu/llm-data/w15M.bin @ 0x08000000
 
 [app]
 title   = TinyStories 260K
-info    = The smallest model, about 37 tokens/s with the live view
+info    = The smallest model, about 37 tokens/s with the live view. q: menu
 program = llm
-args    = 255 - 0 - 0 1
+args    = 255 - 0 - 0 1 hold
 data    = ~/Desktop/for-report-gpgpu/llm-data/w260K.bin @ 0x08000000
 
 [app]
@@ -45,21 +49,25 @@ title   = Terrain
 info    = A landscape, flown over in real time. Any key: menu
 program = terrain
 args    = 0
+sim     = 2
 
 [app]
 title   = Spinning cube
 info    = Flat-shaded 3D. Any key: menu
 program = cube
 args    = 0
+sim     = 2
 
 [app]
 title   = Metaballs
 info    = Any key: menu
 program = metaballs
 args    = 0
+sim     = 2
 
 [app]
 title   = Ripple
 info    = Full-screen pattern, about 20 frames/s. Any key: menu
 program = ripple
 args    = 0
+sim     = 2
