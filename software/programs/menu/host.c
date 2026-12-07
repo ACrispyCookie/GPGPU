@@ -110,7 +110,7 @@ static void header(const gpgpu_properties_t *props)
     char subtitle[96];
     unsigned int khz = props->clock_khz;
     snprintf(subtitle, sizeof subtitle, "%u lanes  -  RV32IM  -  %u.%02u MHz  -  this menu is drawn by the GPU",
-             props->lanes, khz / 1000u, (khz % 1000u) / 10u);
+             (unsigned)props->lanes, khz / 1000u, (khz % 1000u) / 10u);
     text(~0u, 28u, 2u, "RISC-V GPGPU", C_TITLE_TOP, C_TITLE_BOT);
     text(~0u, 112u, 0u, subtitle, C_DIM, C_DIM);
 }
