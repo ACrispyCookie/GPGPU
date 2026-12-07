@@ -36,7 +36,7 @@ The bitstream is the RTL of `perf/timing-closure-runtime-rtl` at 90.91 MHz
 
 Copy the files of `build/sd/` to the root of a **FAT32** card (not exFAT: the
 BSP's FatFs reads FAT only, and 8.3 names, which `make_sd.py` makes). About
-290 MB.
+160 MB.
 
 To change the programs, edit `tools/sd/apps.txt` (the format is at its top)
 and run `tools/sd/make_sd.py`, or edit `APPS.TXT` on the card directly.
