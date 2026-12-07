@@ -7,7 +7,7 @@
 
 #define MENU_W     1280u
 #define MENU_H     720u
-#define MENU_COLS  80u   /* characters in a line: 1280 / 16 at scale 2 */
+#define MENU_COLS  128u  /* characters in a line: an info line is up to 95 (apps.txt) */
 #define MENU_LINES 32u   /* line 0 is empty: the rows without text use it */
 
 /* One row of the screen: its colors, and the line of text that crosses it. */
