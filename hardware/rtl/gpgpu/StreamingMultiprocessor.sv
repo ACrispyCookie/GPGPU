@@ -14,6 +14,9 @@ module StreamingMultiprocessor
     input logic i_enable,
 
     input word_t i_ifid_instruction,
+    // The same instruction, from the copy of the instruction memory each
+    // core reads its register addresses from
+    input word_t i_lane_instruction [NUM_CORES],
     output imem_idx_t o_imem_addr,
     output logic o_imem_ren,
 
@@ -53,6 +56,7 @@ module StreamingMultiprocessor
 
     // Memory stall signal
     logic stall;
+    logic fault_q; // a lane faulted (see FAULT CAPTURE)
 
     //! Halt: once the exit ECALL leaves EX nothing younger may issue, so the
     //! stages behind it fill with bubbles while the older ones retire.
@@ -81,7 +85,8 @@ module StreamingMultiprocessor
     //* =========================================================================
     //* PIPELINE REGISTER 1: INSTRUCTION FETCH -> INSTRUCTION DECODE
     //* =========================================================================
-    pc_t ifid_program_counter;
+    // Every core's ID/EX register loads it: replicated next to the cores
+    (* max_fanout = 16 *) pc_t ifid_program_counter;
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             ifid_program_counter <= INITIAL_PC;
@@ -164,6 +169,46 @@ module StreamingMultiprocessor
     );
 
     //& ===============
+    //& EVERY CORE'S DECODE
+    //& ===============
+    // Each core decodes its copy of the instruction into its own ID/EX
+    // register (cores reading one copy share one decoder after synthesis).
+    // The shared idex above serves the hazard unit.
+    id_ex_t lane_decoded [NUM_CORES];
+    for (genvar i = 0; i < NUM_CORES; i++) begin : g_lane_decode
+        Decoder laneDecoder (
+            .i_instr(i_lane_instruction[i]),
+            .i_program_counter(ifid_program_counter),
+            .o_decoded(lane_decoded[i])
+        );
+    end
+
+    // The instruction in ID enters EX; otherwise EX gets a bubble. Nothing
+    // after the exit ECALL does (issue_enabled), as with the shared ID/EX.
+    logic issue;
+    assign issue = issue_enabled && decode_enabled && !data_hazard;
+
+    //& ===============
+    //& FORWARDING
+    //& ===============
+    // Resolved for the instruction in ID, against the writers it will meet
+    // in EX, and registered by every core with idex: in EX the operand
+    // muxes see registered selects. Lockstep: core 0's writers are all.
+    forward_sel_t id_forward_a, id_forward_b;
+
+    ForwardingUnit forwardingUnit (
+        .i_idex_rs1(decoded.rs1),
+        .i_idex_rs2(decoded.rs2),
+        .i_exmem_rd(sp_feedback[0].next_mem.rd),
+        .i_exmem_wen(sp_feedback[0].next_mem.wen),
+        .i_idex_instr_type(decoded.instr_type),
+        .i_memwb_rd(sp_feedback[0].next_wb.rd),
+        .i_memwb_wen(sp_feedback[0].next_wb.wen),
+        .o_forward_alu_a(id_forward_a),
+        .o_forward_alu_b(id_forward_b)
+    );
+
+    //& ===============
     //& STREAMING PROCESSOR CORES
     //& ===============
 
@@ -174,9 +219,11 @@ module StreamingMultiprocessor
 
     logic [NUM_CORES-1:0] mem_response_received;
     logic [NUM_CORES-1:0] mem_is_mem_vec;
-    // A fault stalls in the cycle its response arrives, so the next
-    // instruction never issues even when that response is the last one.
-    assign stall = !i_enable || (!(&mem_response_received) && mem_is_mem_vec[0]) || o_fault;
+    // A faulting response holds the stall in the cycle it arrives by itself:
+    // its lane has not received it yet. From the next cycle fault_q does, so
+    // the next instruction never issues, even when that response is the last
+    // one, and the stall depends on registers only.
+    assign stall = !i_enable || (!(&mem_response_received) && mem_is_mem_vec[0]) || fault_q;
 
     //& ===============
     //& FAULT CAPTURE
@@ -209,7 +256,6 @@ module StreamingMultiprocessor
     assign wr_fault = i_wr_error != ST_OK;
     assign wr_kinds = wr_fault ? mem_status_kinds_t'(1) << (i_wr_error - mem_status_t'(1)) : '0;
 
-    logic fault_q;
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             fault_q <= 1'b0;
@@ -282,11 +328,14 @@ module StreamingMultiprocessor
                 .rst_n(rst_n),
 
                 //! Regfile Muxes forward
-                .i_id_mux_rs1(decoded.rs1),
-                .i_id_mux_rs2(decoded.rs2),
+                .i_id_mux_rs1(i_lane_instruction[i][19:15]),
+                .i_id_mux_rs2(i_lane_instruction[i][24:20]),
 
                 //! IDEX Pipeline
-                .i_idex(idex),
+                .i_id_decoded(lane_decoded[i]),
+                .i_id_issue(issue),
+                .i_id_forward_a(id_forward_a),
+                .i_id_forward_b(id_forward_b),
 
                 //! Feedback wires Hazard & PC
                 .o_feedback(sp_feedback[i]),

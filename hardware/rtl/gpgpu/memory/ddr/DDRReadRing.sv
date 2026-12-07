@@ -4,6 +4,12 @@
 // always holds the newest slot's burst. R beats arrive in order for the
 // oldest slot (head); each beat serves every member waiting in that slot for
 // that group beat, and the slot pops with its last beat.
+//
+// A group is pushed into a slot one cycle and its address and beats arrive
+// the next (DDRGroupFormer's third stage), like DDRWriteRing. The beat reaches
+// the requesters one cycle after its R handshake, from DDRBackend's register,
+// and so does rd_sel: the requesters always take a beat (rsp_ready is high),
+// so R never waits for them.
 module DDRReadRing
     import DDRBackendPkg::*;
     import MemorySubsystemPkg::*;
@@ -23,13 +29,14 @@ module DDRReadRing
     output cmd_t rd_cmd, // For last accepted group (AR channel)
 
     // For accepting groups
-    output logic free, // AR command register free and a slot is free
+    output logic free, // A slot is free, and the AR register will be when the beats arrive
     output logic slot_free, // A slot is free (the AR register aside)
     output ring_index_t rd_alloc, // Next free slot
 
-    // Formed group
+    // Formed group: pushed into a slot, then its beats in the next cycle
     input logic push_rd, // Push new group into a slot
-    input ring_group_t group_address,
+    input logic rd_beats, // The group pushed last cycle: its address and beats
+    input ring_group_t cmd_group,
     input beat_t first_beat,
     input beat_t last_beat,
 
@@ -39,7 +46,7 @@ module DDRReadRing
     input ring_index_t[NUM_REQ-1:0] idx,
     input logic [NUM_REQ-1:0] rd_take,
 
-    // For DDR interface: the beat on the bus serves this member
+    // For DDR interface: the registered beat serves this member
     output logic [NUM_REQ-1:0] rd_sel,
 
     // State
@@ -76,7 +83,8 @@ module DDRReadRing
 
     //& =============================================
     //& AR command register, empties when AR channel
-    //& handshakes and fills when new group is pushed to a slot
+    //& handshakes and fills the cycle after a group is
+    //& pushed to a slot, when its beats arrive
     //& =============================================
     beat_t length;
     assign length = last_beat - first_beat;
@@ -84,10 +92,10 @@ module DDRReadRing
     always_ff @(posedge clk) begin
         if (~rst_n) begin
             rd_cmd <= '0;
-        end else if (push_rd) begin
+        end else if (rd_beats) begin
             rd_cmd <= cmd_t'{
                 valid: 1'b1,
-                addr: axi_addr_t'(word_of(group_address, first_beat)),
+                addr: axi_addr_t'(word_of(cmd_group, first_beat)),
                 len: axi_len_t'(length)
             };
         end else if (ar_fire) begin
@@ -102,8 +110,10 @@ module DDRReadRing
     logic empty, full, final_beat, pop;
 
     // Slot indices: the pointers without their wrap bit
-    rd_slot_idx_t alloc_idx, head_idx;
+    rd_slot_idx_t alloc_idx, cmd_idx, head_idx;
     assign alloc_idx = alloc[SLOT_W-1:0];
+    // The slot pushed last cycle: no push follows one directly (see free)
+    assign cmd_idx = alloc_idx - rd_slot_idx_t'(1);
     assign head_idx = head[SLOT_W-1:0];
 
     assign head_next = head + rd_ptr_t'(1);
@@ -154,51 +164,67 @@ module DDRReadRing
             for (int unsigned i = 0; i < RD_DEPTH; i++) begin
                 slot[i] <= '0;
             end
-        end else if (push_rd) begin
-            slot[alloc_idx] <= '{first: first_beat, len: length};
+        end else if (rd_beats) begin
+            slot[cmd_idx] <= '{first: first_beat, len: length};
         end
     end
 
     //& =============================================
     //& Beat delivery: every member of the head slot asking for the current
-    //& group beat takes it; R waits until all of them take it
+    //& group beat takes it, the cycle after its R handshake
     //& =============================================
     beat_t cur_beat;
     assign cur_beat = slot[head_idx].first + beat;
     assign final_beat = beat == slot[head_idx].len;
 
-    logic [NUM_REQ-1:0] at_head, match;
+    logic [NUM_REQ-1:0] at_head, match, sel_q;
     for (genvar i = 0; i < NUM_REQ; i++) begin : beat_match
         assign at_head[i] = rd_members[i] & (rd_slot_idx_t'(idx[i]) == head_idx);
         assign match[i] = at_head[i] & (beat_of(req[i].addr) == cur_beat);
-        assign rd_sel[i] = match[i] & r_valid;
     end
 
-    assign r_ready = ~|(match & ~rd_take);
+    always_ff @(posedge clk) begin
+        if (~rst_n) begin
+            sel_q <= '0;
+        end else begin
+            sel_q <= match & {NUM_REQ{r_fire}};
+        end
+    end
+    assign rd_sel = sel_q;
+
+    assign r_ready = 1'b1;
 
     //& =============================================
     //& Outputs
     //& =============================================
-    assign rd_owed = ~empty & ~(rd_cmd.valid & (head_next == alloc)); // the head's AR has gone
+    // The head's AR has gone: when the head is the newest slot, its AR is
+    // neither in the AR register nor still to arrive
+    assign rd_owed = ~empty & ~((rd_cmd.valid | rd_beats) & (head_next == alloc));
     assign rd_alloc = ring_index_t'(alloc_idx);
     assign busy = ~empty;
-    assign free = ~full & (~rd_cmd.valid | ar_ready);
+    // The AR register takes the beats in the cycle after a push, so the
+    // register must be empty by then and the cycle after a push takes none
+    assign free = ~full & ~rd_beats & (~rd_cmd.valid | ar_ready);
     assign slot_free = ~full;
     // The AR register holds the newest slot's burst, so at most one occupied
     // slot is not owed
-    assign perf_owed = (alloc - head) - rd_ptr_t'(rd_cmd.valid);
+    assign perf_owed = (alloc - head) - rd_ptr_t'(rd_cmd.valid) - rd_ptr_t'(rd_beats);
 
     // Fatal faults
-    logic stray_r, wrong_last, cmd_overrun, push_full, left_behind;
+    logic stray_r, wrong_last, cmd_overrun, push_full, left_behind, not_taken;
     assign stray_r = r_valid & ~rd_owed;
     assign wrong_last = r_fire & (r_last != final_beat);
-    assign cmd_overrun = push_rd & rd_cmd.valid & ~ar_ready;
+    assign cmd_overrun = rd_beats & rd_cmd.valid & ~ar_ready;
     assign push_full = push_rd & full;
-    assign left_behind = pop & |(at_head & ~rd_take); // a member of the popped slot was never served
-    assign fatal = stray_r | wrong_last | cmd_overrun | push_full | left_behind;
+    // A member of the popped slot never served: neither now nor last cycle
+    // (that one takes its beat now)
+    assign left_behind = pop & |(at_head & ~match & ~sel_q);
+    // A served member that does not take its beat
+    assign not_taken = |(sel_q & ~rd_take);
+    assign fatal = stray_r | wrong_last | cmd_overrun | push_full | left_behind | not_taken;
     assign fatal_code = stray_r ? FATAL_UNEXPECTED
                     : wrong_last ? FATAL_RLAST
-                    : (cmd_overrun | push_full | left_behind) ? FATAL_INTERNAL
+                    : (cmd_overrun | push_full | left_behind | not_taken) ? FATAL_INTERNAL
                     : FATAL_NONE;
 
 endmodule

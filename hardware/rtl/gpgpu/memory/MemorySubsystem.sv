@@ -60,6 +60,9 @@ module MemorySubsystem
     
     // Request expansions
     mem_req_t [NUM_REQ-1:0] req;
+    // The requests as the port controllers registered them: the backends
+    // read these flip-flops, not the requesters' far-off pipeline registers
+    mem_req_t [NUM_REQ-1:0] req_q;
     logic [NUM_REQ-1:0] req_valid;
     logic [NUM_REQ-1:0] rsp_ready;
     logic [NUM_REQ-1:0] port_idle;
@@ -70,9 +73,20 @@ module MemorySubsystem
     axi_resp_t   ddr_rd_resp;
     ring_index_t ddr_alloc;
     logic bram_busy, ddr_busy;
-    logic [NUM_REQ-1:0] st_admit, ld_admit;
-    assign o_perf_wr_lane_stores = $bits(o_perf_wr_lane_stores)'($countones(st_admit));
-    assign o_perf_rd_lane_loads = $bits(o_perf_rd_lane_loads)'($countones(ld_admit));
+    logic [NUM_REQ-1:0] st_admit, ld_admit, st_admit_q, ld_admit_q;
+    // Counted a cycle late, from registers: the admits come from the
+    // backends' arbitration, and their count is a deep adder tree
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            st_admit_q <= '0;
+            ld_admit_q <= '0;
+        end else begin
+            st_admit_q <= st_admit;
+            ld_admit_q <= ld_admit;
+        end
+    end
+    assign o_perf_wr_lane_stores = $bits(o_perf_wr_lane_stores)'($countones(st_admit_q));
+    assign o_perf_rd_lane_loads = $bits(o_perf_rd_lane_loads)'($countones(ld_admit_q));
 
     for (genvar i = 0; i < NUM_REQ; i++) begin : gen_reqs
         assign req[i] = memory_if[i].req;
@@ -92,6 +106,7 @@ module MemorySubsystem
             .o_rsp_valid(memory_if[i].rsp_valid),
             .i_rsp_ready(rsp_ready[i]),
             .req(req[i]),
+            .o_req_q(req_q[i]),
             .rsp(memory_if[i].rsp),
             .bram_if(bram_if[i]),
             .ddr_if(ddr_if[i]),
@@ -114,7 +129,7 @@ module MemorySubsystem
     ) bramBackend (
         .clk(clk),
         .rst_n(rst_n),
-        .req(req),
+        .req(req_q),
         .bram_if(bram_if),
         .o_busy(bram_busy),
         .o_perf_accesses(o_perf_bram_accesses),
@@ -126,7 +141,7 @@ module MemorySubsystem
     ) ddrBackend (
         .clk(clk),
         .rst_n(rst_n),
-        .req(req),
+        .req(req_q),
         .axi_if(axi_if),
         .ddr_if(ddr_if),
         .o_rd_beat(ddr_rd_beat),
