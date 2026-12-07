@@ -128,6 +128,9 @@ def create_project(workspace: Path, xsa: Path, platform_name: str,
         )
         if component is None or component is False:
             raise RuntimeError(f"Vitis platform creation failed: {platform_name}")
+        # FatFs (xilffs) on SD0: the monitor reads its programs from the SD card
+        # (software/host/xc7z020/gpgpu_sd.c). Defaults: SD, read-write, 8.3 names.
+        component.get_domain(name=domain).set_lib(lib_name="xilffs")
         if not (root / "vitis-comp.json").is_file():
             raise FileNotFoundError(f"Vitis did not create platform metadata: {root}")
 

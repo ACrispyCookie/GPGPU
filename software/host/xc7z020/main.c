@@ -1,6 +1,7 @@
 #include "gpgpu_driver.h"
 #include "gpgpu_display.h"
 #include "gpgpu_loader.h"
+#include "gpgpu_sd.h"
 
 #include "xparameters.h"
 #include "xil_cache.h"
@@ -237,6 +238,10 @@ static void print_help(void) {
     xil_printf("  --------- PROGRAMS (docs/runtime-spec.md) ---------\r\n");
     xil_printf("  load <entry_hex> <segments_hex>   (receive a program; `fpga programs:<p>:run` sends it)\r\n");
     xil_printf("  run <name> [arguments]   (run the loaded program; it returns here)\r\n");
+    xil_printf("  --------- SD CARD ---------\r\n");
+    xil_printf("  menu   (the menu of apps.txt on HDMI; it starts at power-on)\r\n");
+    xil_printf("  sd     (read apps.txt again and list its programs)\r\n");
+    xil_printf("  sdrun <n>   (load program n and its data from the card and run it)\r\n");
     xil_printf("  --------- CONTROL ---------\r\n");
     xil_printf("  perf   (report the perf counters of the last kernel)\r\n");
     xil_printf("  clear   (acknowledge STOPPED/FAULTED)\r\n");
@@ -260,6 +265,10 @@ int main(void) {
 
     gpgpu_print_status();
     gpgpu_display_start(gpgpu_display_shown());
+    /* With a card that has apps.txt, the menu starts at once: the board needs
+     * no PC. The menu's `m` key, or a failure, leaves it for this console. */
+    if (gpgpu_sd_init() > 0)
+        gpgpu_sd_menu();
     print_help();
 
     while (1) {
@@ -395,6 +404,23 @@ int main(void) {
             /* The rest of the line: the program's name and arguments. */
             size_t used = (size_t)(cmd - line) + strlen(cmd) + 1U;
             gpgpu_loader_run(used <= line_length ? cmd + strlen(cmd) + 1 : (char *)"");
+
+        } else if (strcmp(cmd, "menu") == 0) {
+            gpgpu_sd_menu();
+
+        } else if (strcmp(cmd, "sd") == 0) {
+            if (gpgpu_sd_init() >= 0)
+                gpgpu_sd_list();
+
+        } else if (strcmp(cmd, "sdrun") == 0) {
+            u32 n;
+
+            arg1 = strtok(NULL, " \t");
+            if (parse_count(arg1, &n) != 0) {
+                xil_printf("Usage: sdrun <n>   (`sd` lists them)\r\n");
+                continue;
+            }
+            gpgpu_sd_run(n);
 
         } else if (strcmp(cmd, "perf") == 0) {
             static gpgpu_perf_t last;

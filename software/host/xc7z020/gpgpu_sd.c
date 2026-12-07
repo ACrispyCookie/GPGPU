@@ -106,7 +106,7 @@ static u32 sample(u32 address, u32 bytes)
 static int read_manifest(void)
 {
     static char manifest[8192];
-    FIL file;
+    static FIL file;
     UINT got = 0;
     sd_app_t *app = NULL;
     u32 number = 0;
@@ -242,7 +242,7 @@ static int read_at(FIL *file, u32 offset, void *buffer, u32 bytes)
 static int load_elf(const char *name)
 {
     char path[SD_NAME + 4];
-    FIL file;
+    static FIL file;
     elf32_header_t header;
     u32 start = time_ms(), total = 0;
 
@@ -299,7 +299,7 @@ static int load_elf(const char *name)
 static int load_data(const char *name, u32 address)
 {
     char path[SD_NAME + 4];
-    FIL file;
+    static FIL file;
     UINT got;
     u32 start = time_ms();
 

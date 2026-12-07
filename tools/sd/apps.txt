@@ -1,0 +1,65 @@
+# The programs of the demo SD card, for tools/sd/make_sd.py.
+#
+#   [app]
+#   title   = shown in the menu (at most 95 characters, no |)
+#   info    = the grey line under it
+#   program = a directory of software/programs; its <p>_a9.elf goes on the card
+#   args    = gpgpu_main's arguments after the name, separated by spaces
+#   data    = <file on this PC> @ <DDR address>: loaded before the program
+#             starts, and kept in DDR while nothing overwrites it
+#
+# The menu keys (UART console): Up/Down, Enter, 1..9, m for the monitor.
+# Every program here returns to the menu: the slides on q, the animations on
+# any key, the LLM when its answer is complete.
+
+[app]
+title   = The presentation
+info    = Slides, text and the 3D board, all drawn by the GPU. Space/arrows: next/back, q: menu
+program = slides
+args    = 0 0 1
+
+[app]
+title   = Chat with SmolLM2-135M
+info    = A 135M-parameter LLM, int8, every layer on the GPU. Type a question, Enter
+program = llm
+# tokens, -, trace, -, profile, display
+args    = 64 - 0 - 0 1
+data    = ~/Desktop/for-report-gpgpu/llm-data/wsmol_chat.bin @ 0x08000000
+
+[app]
+title   = TinyStories 15M
+info    = A 15M-parameter story model, about 3.6 tokens/s with the live view
+program = llm
+args    = 200 - 0 - 0 1
+data    = ~/Desktop/for-report-gpgpu/llm-data/w15M.bin @ 0x08000000
+
+[app]
+title   = TinyStories 260K
+info    = The smallest model, about 37 tokens/s with the live view
+program = llm
+args    = 255 - 0 - 0 1
+data    = ~/Desktop/for-report-gpgpu/llm-data/w260K.bin @ 0x08000000
+
+[app]
+title   = Terrain
+info    = A landscape, flown over in real time. Any key: menu
+program = terrain
+args    = 0
+
+[app]
+title   = Spinning cube
+info    = Flat-shaded 3D. Any key: menu
+program = cube
+args    = 0
+
+[app]
+title   = Metaballs
+info    = Any key: menu
+program = metaballs
+args    = 0
+
+[app]
+title   = Ripple
+info    = Full-screen pattern, about 20 frames/s. Any key: menu
+program = ripple
+args    = 0
