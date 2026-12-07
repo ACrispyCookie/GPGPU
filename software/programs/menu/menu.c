@@ -7,10 +7,11 @@
  * pixels at a time.
  *
  * Lanes branch with lane 0 (no divergence), so everything that differs
- * between lanes is computed straight through, with masks: no if and no ?: on
- * the x coordinate.
+ * between lanes is computed straight through, with masks from mask_of(): its
+ * empty asm keeps GCC (16 does) from turning the selects back into branches.
  */
 #include "gpgpu_device.h"
+#include "gpgpu_math.h"
 #include "menu.h"
 #include "menu_font.h"
 
@@ -39,7 +40,7 @@ GPGPU_GLOBAL void menu_draw(unsigned int *fb, const menu_row_t *rows, const menu
 
         /* Background: the bar, or the row's color with a slow diagonal
          * shimmer (a triangle wave, 0..7 added to each channel). */
-        const unsigned int in_bar = 0u - (unsigned int)(x - bar_x0 < width);
+        const unsigned int in_bar = (unsigned int)mask_of(x - bar_x0 < width);
         const unsigned int t = (x + (y >> 1) + 3u * frame) & 0x1FFu;
         const unsigned int wave = ((t ^ (0u - (t >> 8))) & 0xFFu) >> 5;
         const unsigned int color = (bar & in_bar) | ((bg + wave * 0x010101u) & ~in_bar);
@@ -47,11 +48,11 @@ GPGPU_GLOBAL void menu_draw(unsigned int *fb, const menu_row_t *rows, const menu
         /* Text: the glyph's bit for this pixel, 0 outside the line. */
         const unsigned int lx = x - x0;
         const unsigned int col = lx >> (3u + shift);
-        const unsigned int inside = (unsigned int)(col < cols);
-        const unsigned int ch = text[col & (0u - inside)];
+        const unsigned int inside = (unsigned int)mask_of(col < cols);
+        const unsigned int ch = text[col & inside];
         const unsigned int bits = font[ch * 4u + word] >> byte;
-        const unsigned int on = (bits >> (7u - ((lx >> shift) & 7u))) & inside;
-        const unsigned int mask = 0u - on;
+        const unsigned int on = (bits >> (7u - ((lx >> shift) & 7u))) & 1u & inside;
+        const unsigned int mask = (unsigned int)mask_of((int)on);
 
         out[x] = (fg & mask) | (color & ~mask);
     }
