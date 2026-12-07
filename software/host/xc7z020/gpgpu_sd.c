@@ -19,6 +19,7 @@
 #include "xil_cache.h"
 #include "xil_printf.h"
 #include "xiltimer.h"
+#include "xcortexa9_config.h"
 #include "xuartps_hw.h"
 #include "sleep.h"
 
