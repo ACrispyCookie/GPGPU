@@ -53,10 +53,11 @@ sim     = 2
 
 [app]
 title   = N-body gravity
-info    = 32 bodies pulling on each other, one per GPU lane; the GPU draws them too. Any key: menu
-program = nbody
-args    = show 0
-sim     = show 13
+info    = Newtonian gravity in 64-bit fixed point, drawn by the GPU. Keys 0-3: scene, other: menu
+program = nbody-render
+# scenario, frames (0: until a key), leapfrog steps per frame
+args    = 0 0 6
+sim     = 0 2 6 check
 
 [app]
 title   = Spinning cube
