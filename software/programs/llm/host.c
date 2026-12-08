@@ -2,7 +2,7 @@
  * llm: the host program. Runs a llama2.c model (weights.bin, from tools/llm.py
  * export) on the GPU one token at a time, greedily, and prints the story.
  *
- *   gpgpu_main([tokens [weights.bin [trace_tokens trace.bin [profile [display [frame.ppm]]]]]] [q=question] [hold])
+ *   gpgpu_main([tokens [weights.bin [trace_tokens trace.bin [profile [display [frame.ppm]]]]]] [q=question] [p=ids] [hold])
  *
  * q on the console stops the generation. With hold, the finished answer stays
  * on the screen until q (the SD card's menu starts it so).
@@ -21,6 +21,12 @@
  * the speed are drawn on HDMI (display.h); the key d turns the display off and
  * on while the story runs. Off, nothing of it runs. In the simulator the last
  * frame is written to frame.ppm (default llm_frame.ppm).
+ *
+ * p=ids starts a story model (no chat section, e.g. TinyStories) from an
+ * opening instead of BOS alone: the opening's token ids after BOS, separated
+ * by commas, as tools/llm.py's tokenizer encodes them (the weights file has
+ * no merge scores, so the A9 cannot). The opening is printed, and drawn in
+ * the question's color; the model writes on from its last token.
  *
  * A chat model (weights.bin with a chat section, e.g. SmolLM2-Instruct)
  * answers q=question, with _ for spaces (the monitor's arguments have none),
@@ -616,6 +622,8 @@ int gpgpu_main(int argc, char **argv)
     /* q=question anywhere: taken out before the positional arguments */
     static char question[256];
     static char *args[16];
+    static int32_t opening[64];
+    int n_opening = 0;
     int n_args = 0, stop_display = 0, hold = 0, stopped = 0;
     for (int i = 0; i < argc; i++) {
         if (strcmp(argv[i], "hold") == 0) {
@@ -627,6 +635,14 @@ int gpgpu_main(int argc, char **argv)
             for (char *c = question; *c; c++)
                 if (*c == '_')
                     *c = ' ';
+        } else if (strncmp(argv[i], "p=", 2) == 0) {
+            for (const char *c = argv[i] + 2; *c && n_opening < 64;) {
+                opening[n_opening++] = (int32_t)strtol(c, (char **)&c, 10);
+                if (*c == ',')
+                    c++;
+                else
+                    break;
+            }
         } else if (n_args < 16) {
             args[n_args++] = argv[i];
         }
@@ -730,6 +746,24 @@ int gpgpu_main(int argc, char **argv)
         if (question[0])
             gpgpu_printf("[this model has no chat template: q= ignored]\n");
         prompt[np++] = (int)hdr[H_BOS];
+        for (int i = 0; i < n_opening && np < 64; i++) { /* p=: the story's opening */
+            if (opening[i] <= 2 || opening[i] >= V) {
+                gpgpu_printf("p=: token %d is not a word of this model\n", (int)opening[i]);
+                return 1;
+            }
+            prompt[np++] = opening[i];
+        }
+        for (int i = 1; i < np; i++) { /* the opening, as the story's first words */
+            print_token(prompt[i - 1], prompt[i]);
+            const uint32_t *offs = (const uint32_t *)DEV(LLM_WEIGHTS + hdr[H_TOK]);
+            const char *piece = (const char *)(offs + V + 1) + offs[prompt[i]];
+            char text[64];
+            int len = (int)(offs[prompt[i] + 1] - offs[prompt[i]]);
+            len = len < (int)sizeof text - 1 ? len : (int)sizeof text - 1;
+            memcpy(text, piece, (size_t)len);
+            text[len] = 0;
+            story_text(i == 1 && text[0] == ' ' ? text + 1 : text);
+        }
     }
     if (np + tokens > S)
         tokens = S - np;
@@ -759,7 +793,7 @@ int gpgpu_main(int argc, char **argv)
             tok = prompt[pos];
             t_prompt = gpgpu_time_ms() - t0;
             t0 = gpgpu_time_ms();
-            if (np > 1)
+            if (np > 1 && chat)
                 gpgpu_printf("[prompt in %u ms]\nSmolLM2: ", (unsigned)t_prompt);
             disp.prompt_done = disp.prompt_n = 0; /* the answer replaces the progress line */
         }
