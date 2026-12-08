@@ -153,9 +153,22 @@ class Font:
         return lines
 
 
-def layout_text(font: Font, text: str, width: float | None, align: str, spacing: float, indent: float = 0.0):
-    """The quads of a text, from its top-left, and the box the layout fills."""
+def layout_text(font: Font, text: str, width: float | None, align: str, spacing: float, indent: float = 0.0,
+                colors: list | None = None, quad_colors: list | None = None):
+    """The quads of a text, from its top-left, and the box the layout fills. With `colors`, one per
+    character of `text`, `quad_colors` gets the color of each quad."""
     lines = font.wrap(text, None if width is None else width - indent)
+    line_colors = []
+    if colors is not None:  # wrapping only drops spaces and newlines: match the rest in order
+        source = 0
+        for line in lines:
+            row = []
+            for char in line:
+                while source < len(text) and text[source] != char:
+                    source += 1
+                row.append(colors[min(source, len(colors) - 1)])
+                source += 1
+            line_colors.append(row)
     widths = [font.width(line) for line in lines]
     box = width if width is not None else (max(widths, default=0) + indent)
     step = round(font.line * spacing)
@@ -168,6 +181,8 @@ def layout_text(font: Font, text: str, width: float | None, align: str, spacing:
                 continue
             dx, dy, w, h, offset = glyph
             quads.append((round(start + font.width(line[:i])) + dx, row * step + dy, w, h, offset))
+            if colors is not None and quad_colors is not None:
+                quad_colors.append(line_colors[row][i])
     height = step * (len(lines) - 1) + font.line
     return quads, round(box), height
 
@@ -432,26 +447,42 @@ class Deck:
                 items = []
                 for paragraph in paragraphs:
                     spec = paragraph if isinstance(paragraph, dict) else {"text": paragraph}
-                    items.append((str(spec.get("text", "")), 0.0, None, self.font(spec.get("style", style), where),
-                                  fill(spec.get("color", element.get("color", self.defaults["color"])), where)))
+                    base = fill(spec.get("color", element.get("color", self.defaults["color"])), where)
+                    if "runs" in spec:  # one font, a color per run
+                        text, colors = "", []
+                        for run in spec["runs"] or []:
+                            run = run if isinstance(run, dict) else {"text": run}
+                            part = str(run.get("text", ""))
+                            text += part
+                            colors += [fill(run["color"], where) if "color" in run else base] * len(part)
+                        items.append((text, 0.0, None, self.font(spec.get("style", style), where), base, colors))
+                    else:
+                        items.append((str(spec.get("text", "")), 0.0, None, self.font(spec.get("style", style), where),
+                                      base, None))
                 default_gap = 0
             else:
                 marker = str(element.get("marker", "•"))
                 indent = font.width(marker + " ")
-                items = [(str(item), indent, marker, font, common["color"]) for item in element["bullets"] or []]
+                items = [(str(item), indent, marker, font, common["color"], None) for item in element["bullets"] or []]
                 default_gap = round(font.line * 0.4)
             gap = number(element.get("gap", default_gap), f"{where}: gap", 0)
             stagger = int(number(element.get("stagger", 0), f"{where}: stagger", 0))
             each_step = bool(element.get("one_step_each", False))
             laid = []
-            for text, indent, marker, item_font, item_color in items:
-                quads, box, height = layout_text(item_font, text, width, align, spacing, indent)
+            for text, indent, marker, item_font, item_color, colors in items:
+                quad_colors: list = []
+                quads, box, height = layout_text(item_font, text, width, align, spacing, indent, colors, quad_colors)
                 if marker:
                     marker_quads, _, _ = layout_text(item_font, marker, None, "left", spacing)
                     quads = marker_quads + quads
-                laid.append((quads, box, height, item_color))
-            total = sum(h for _, _, h, _ in laid) + gap * (len(laid) - 1)
-            box_width = max((b for _, b, _, _ in laid), default=1)
+                if colors is None:
+                    groups = [(quads, item_color)]
+                else:  # an element per color, all at the paragraph's place
+                    groups = [([q for q, c in zip(quads, quad_colors) if c == paint], paint)
+                              for paint in dict.fromkeys(quad_colors)]
+                laid.append((groups, box, height))
+            total = sum(h for _, _, h in laid) + gap * (len(laid) - 1)
+            box_width = max((b for _, b, _ in laid), default=1)
             x = self.place(element.get("x"), box_width, WIDTH, f"{where}: x")
             y = self.place(element.get("y"), round(total), HEIGHT, f"{where}: y")
             if element.get("height") is not None:  # placed inside a box of this height
@@ -459,16 +490,17 @@ class Deck:
                 if valign not in VALIGN:
                     raise DeckError(f"{where}: valign is top, middle or bottom")
                 y += (number(element["height"], f"{where}: height", 0) - total) * VALIGN[valign]
-            for n, (quads, box, height, item_color) in enumerate(laid):
-                x0, y0, bw, bh = bounds(quads, box, height)
-                words = [w & 0xFFFFFFFF for q in quads for w in q]
-                self.elements.append({**common, "kind": KINDS["text"], "x": x, "y": round(y), "bx": x0, "by": y0,
-                                      "color": item_color if item_color is not None else 0,
-                                      "bw": bw, "bh": bh, "data": self.assets.add_words(words), "count": len(quads),
-                                      "width": max((q[2] for q in quads), default=1),
-                                      "height": max((q[3] for q in quads), default=1),
-                                      "step": step + (n if each_step else 0),
-                                      "delay": common["delay"] + (0 if each_step else n * stagger)})
+            for n, (groups, box, height) in enumerate(laid):
+                for quads, item_color in groups:
+                    x0, y0, bw, bh = bounds(quads, box, height)
+                    words = [w & 0xFFFFFFFF for q in quads for w in q]
+                    self.elements.append({**common, "kind": KINDS["text"], "x": x, "y": round(y), "bx": x0, "by": y0,
+                                          "color": item_color if item_color is not None else 0,
+                                          "bw": bw, "bh": bh, "data": self.assets.add_words(words), "count": len(quads),
+                                          "width": max((q[2] for q in quads), default=1),
+                                          "height": max((q[3] for q in quads), default=1),
+                                          "step": step + (n if each_step else 0),
+                                          "delay": common["delay"] + (0 if each_step else n * stagger)})
                 y += height + gap
             return
 

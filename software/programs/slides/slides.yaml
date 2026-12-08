@@ -4,13 +4,12 @@
 
 defaults:
   background: { color: "#ffffff" }
-  color: "#1f2328"
+  color: "#0b0c0f"
   transition: { type: fade, duration: 500 }
   hold: 6000
   board: { fly: 1400 }
 
 styles:
-  b18: { font: fonts/NotoSans-Bold.ttf, size: 18 }
   b20: { font: fonts/NotoSans-Bold.ttf, size: 20 }
   b21: { font: fonts/NotoSans-Bold.ttf, size: 21 }
   b23: { font: fonts/NotoSans-Bold.ttf, size: 23 }
@@ -18,18 +17,23 @@ styles:
   b28: { font: fonts/NotoSans-Bold.ttf, size: 28 }
   b46: { font: fonts/NotoSans-Bold.ttf, size: 46 }
   b71: { font: fonts/NotoSans-Bold.ttf, size: 71 }
-  m17: { font: fonts/NotoSansMono-Regular.ttf, size: 17 }
+  m18: { font: fonts/NotoSansMono-Regular.ttf, size: 18 }
+  m20: { font: fonts/NotoSansMono-Regular.ttf, size: 20 }
   m21: { font: fonts/NotoSansMono-Regular.ttf, size: 21 }
+  m25: { font: fonts/NotoSansMono-Regular.ttf, size: 25 }
+  m28: { font: fonts/NotoSansMono-Regular.ttf, size: 28 }
   r18: { font: fonts/NotoSans-Regular.ttf, size: 18 }
   r20: { font: fonts/NotoSans-Regular.ttf, size: 20 }
   r21: { font: fonts/NotoSans-Regular.ttf, size: 21 }
+  r23: { font: fonts/NotoSans-Regular.ttf, size: 23 }
+  r25: { font: fonts/NotoSans-Regular.ttf, size: 25 }
   r32: { font: fonts/NotoSans-Regular.ttf, size: 32 }
 
 slides:
   - elements:
       - text: "RISC-V GPGPU"
         style: "b71"
-        color: "#1f2328"
+        color: "#0b0c0f"
         x: 13
         y: 141
         width: 1254
@@ -43,7 +47,7 @@ slides:
         height: 83
       - text: "Tsiantos Dimitrios | Tsogkas Panagiotis Nikolaos | Nikas Ioannis Iason"
         style: "r20"
-        color: "#5f6368"
+        color: "#545c69"
         x: 13
         y: 662
         width: 1254
@@ -52,7 +56,7 @@ slides:
         valign: "middle"
       - text: "ECE 565 - Projects"
         style: "r32"
-        color: "#5f6368"
+        color: "#545c69"
         x: 13
         y: 491
         width: 1254
@@ -63,7 +67,1254 @@ slides:
         x: 640
         y: 368
   - elements:
-      - text: "System Overview"
+      - text: "What is a GPU?"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 1011
+        height: 109
+        align: "left"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 218
+        y: 179
+        color: "#d9dce0"
+      - text: "IF"
+        style: "b28"
+        color: "#1f2328"
+        x: 230
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 397
+        y: 179
+        color: "#d9dce0"
+      - text: "ID"
+        style: "b28"
+        color: "#1f2328"
+        x: 410
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 576
+        y: 179
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b28"
+        color: "#1f2328"
+        x: 589
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 755
+        y: 179
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b28"
+        color: "#1f2328"
+        x: 768
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 934
+        y: 179
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b28"
+        color: "#1f2328"
+        x: 947
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - line: { from: [353.3, 352.0], to: [389.1, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [532.5, 352.0], to: [568.3, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [711.7, 352.0], to: [747.5, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [890.9, 352.0], to: [926.7, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - text: "classic 5-stage pipeline CPU"
+        style: "r21"
+        color: "#5f6368"
+        x: 230
+        y: 547
+        width: 819
+        height: 26
+        align: "center"
+        valign: "top"
+      - board: { size: 165, yaw: 165, tilt: 70, roll: 90 }
+        x: 1171
+        y: 102
+  - elements:
+      - text: "What is a GPU?"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 1011
+        height: 109
+        align: "left"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 218
+        y: 179
+        color: "#d9dce0"
+      - text: "IF"
+        style: "b28"
+        color: "#1f2328"
+        x: 230
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 346 }
+        x: 397
+        y: 179
+        color: "#d9dce0"
+      - text: "ID"
+        style: "b28"
+        color: "#1f2328"
+        x: 410
+        y: 186
+        width: 102
+        height: 333
+        align: "center"
+        valign: "middle"
+      - line: { from: [353.3, 352.0], to: [389.1, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 54 }
+        x: 576
+        y: 179
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b25"
+        color: "#1f2328"
+        x: 589
+        y: 186
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 755
+        y: 179
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b25"
+        color: "#1f2328"
+        x: 768
+        y: 186
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 934
+        y: 179
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b25"
+        color: "#1f2328"
+        x: 947
+        y: 186
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - line: { from: [532.5, 206.1], to: [568.3, 206.1], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [711.7, 206.1], to: [747.5, 206.1], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [890.9, 206.1], to: [926.7, 206.1], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - text: "lane 0"
+        style: "r21"
+        color: "#5f6368"
+        x: 1088
+        y: 186
+        width: 70
+        height: 41
+        align: "left"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 576
+        y: 252
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b25"
+        color: "#1f2328"
+        x: 589
+        y: 259
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 755
+        y: 252
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b25"
+        color: "#1f2328"
+        x: 768
+        y: 259
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 934
+        y: 252
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b25"
+        color: "#1f2328"
+        x: 947
+        y: 259
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - line: { from: [532.5, 279.0], to: [568.3, 279.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [711.7, 279.0], to: [747.5, 279.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [890.9, 279.0], to: [926.7, 279.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - text: "lane 1"
+        style: "r21"
+        color: "#5f6368"
+        x: 1088
+        y: 259
+        width: 70
+        height: 41
+        align: "left"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 576
+        y: 325
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b25"
+        color: "#1f2328"
+        x: 589
+        y: 332
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 755
+        y: 325
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b25"
+        color: "#1f2328"
+        x: 768
+        y: 332
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 934
+        y: 325
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b25"
+        color: "#1f2328"
+        x: 947
+        y: 332
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - line: { from: [532.5, 352.0], to: [568.3, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [711.7, 352.0], to: [747.5, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [890.9, 352.0], to: [926.7, 352.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - text: "lane 2"
+        style: "r21"
+        color: "#5f6368"
+        x: 1088
+        y: 332
+        width: 70
+        height: 41
+        align: "left"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 576
+        y: 471
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "EX"
+        style: "b25"
+        color: "#1f2328"
+        x: 589
+        y: 477
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 755
+        y: 471
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "MEM"
+        style: "b25"
+        color: "#1f2328"
+        x: 768
+        y: 477
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 54 }
+        x: 934
+        y: 471
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "WB"
+        style: "b25"
+        color: "#1f2328"
+        x: 947
+        y: 477
+        width: 102
+        height: 41
+        align: "center"
+        valign: "middle"
+      - line: { from: [532.5, 497.9], to: [568.3, 497.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [711.7, 497.9], to: [747.5, 497.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - line: { from: [890.9, 497.9], to: [926.7, 497.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - text: "lane 31"
+        style: "r21"
+        color: "#5f6368"
+        x: 1088
+        y: 477
+        width: 76
+        height: 41
+        align: "left"
+        valign: "middle"
+      - image: "images/dot.png"
+        x: 636
+        y: 406
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 636
+        y: 421
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 636
+        y: 436
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 815
+        y: 406
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 815
+        y: 421
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 815
+        y: 436
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 995
+        y: 406
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 995
+        y: 421
+        width: 8
+        height: 8
+      - image: "images/dot.png"
+        x: 995
+        y: 436
+        width: 8
+        height: 8
+      - text: "shared"
+        style: "r21"
+        color: "#5f6368"
+        x: 230
+        y: 547
+        width: 282
+        height: 26
+        align: "center"
+        valign: "top"
+      - text: [{"runs": ["per lane, ", {"text": "×32", "color": "#147a6a"}]}]
+        style: "r21"
+        color: "#5f6368"
+        x: 589
+        y: 547
+        width: 461
+        height: 26
+        align: "center"
+        valign: "top"
+      - text: "*extremely simplified representation"
+        style: "r21"
+        color: "#5f6368"
+        x: 13
+        y: 666
+        width: 1254
+        height: 26
+        align: "left"
+        valign: "middle"
+      - board: { size: 165, yaw: 165, tilt: 70, roll: 90 }
+        x: 1171
+        y: 102
+  - elements:
+      - text: "Why so many in parallel?"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 922
+        height: 109
+        align: "left"
+        valign: "middle"
+      - image: "images/cube-half.png"
+        x: 307
+        y: 128
+        width: 666
+        height: 374
+      - line: { from: [586.4, 319.4], to: [64.0, 524.8], width: 2.22, start: "none", end: "none" }
+        color: "#147a6a"
+      - line: { from: [610.4, 319.4], to: [1216.0, 524.8], width: 2.22, start: "none", end: "none" }
+        color: "#147a6a"
+      - rect: { width: 36, height: 44 }
+        x: 64
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 100
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 136
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 172
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 208
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 244
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 280
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 316
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 352
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 388
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 424
+        y: 525
+        color: "#1074de"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 460
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 496
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 532
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 568
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 604
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 640
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 676
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 712
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 748
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 784
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 820
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 856
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 892
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 928
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 964
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 1000
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 1036
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 1072
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 1108
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 1144
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 36, height: 44 }
+        x: 1180
+        y: 525
+        color: "#7c4308"
+        border: { color: "#ffffff", width: 1.33 }
+      - rect: { width: 1152, height: 44 }
+        x: 64
+        y: 525
+        color: "none"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: "lane 0"
+        style: "r20"
+        color: "#545c69"
+        x: 70
+        y: 575
+        width: 128
+        height: 26
+        align: "left"
+        valign: "middle"
+      - text: "lane 31"
+        style: "r20"
+        color: "#545c69"
+        x: 1082
+        y: 575
+        width: 128
+        height: 26
+        align: "right"
+        valign: "middle"
+      - text: "row 360\npixels 544–575"
+        style: "r20"
+        color: "#147a6a"
+        x: 1005
+        y: 294
+        width: 205
+        height: 64
+        align: "left"
+        valign: "middle"
+        line_spacing: 0.86
+      - text: "One store writes 32 neighbouring pixels"
+        style: "r23"
+        color: "#545c69"
+        x: 77
+        y: 621
+        width: 1126
+        height: 38
+        align: "center"
+        valign: "middle"
+      - board: { size: 175, yaw: 192, tilt: 80, roll: 0 }
+        x: 1150
+        y: 78
+  - elements:
+      - text: "How?"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 922
+        height: 109
+        align: "left"
+        valign: "middle"
+      - rect: { width: 1097, height: 79 }
+        x: 64
+        y: 358
+        color: "#d9dce0"
+      - text: "add"
+        style: "m28"
+        color: "#1f2328"
+        x: 83
+        y: 365
+        width: 90
+        height: 67
+        align: "center"
+        valign: "middle"
+      - text: "pixel"
+        style: "m25"
+        color: "#5f6368"
+        x: 83
+        y: 214
+        width: 90
+        height: 38
+        align: "right"
+        valign: "middle"
+      - text: "+ k"
+        style: "m25"
+        color: "#5f6368"
+        x: 83
+        y: 273
+        width: 90
+        height: 38
+        align: "right"
+        valign: "middle"
+      - text: "out"
+        style: "m25"
+        color: "#5f6368"
+        x: 83
+        y: 483
+        width: 90
+        height: 38
+        align: "right"
+        valign: "middle"
+      - text: "i = 0"
+        style: "m21"
+        color: "#5f6368"
+        x: 211
+        y: 175
+        width: 102
+        height: 26
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 198
+        y: 207
+        color: "#787878"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "120"
+        style: "m25"
+        color: "#ffffff"
+        x: 211
+        y: 214
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 198
+        y: 266
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "40"
+        style: "m25"
+        color: "#545c69"
+        x: 211
+        y: 273
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - line: { from: [262.4, 322.6], to: [262.4, 360.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 64 }
+        x: 198
+        y: 366
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "SP 0"
+        style: "b25"
+        color: "#1f2328"
+        x: 211
+        y: 372
+        width: 102
+        height: 51
+        align: "center"
+        valign: "middle"
+      - line: { from: [262.4, 435.2], to: [262.4, 471.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 51 }
+        x: 198
+        y: 476
+        color: "#a0a0a0"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: "160"
+        style: "m25"
+        color: "#0b0c0f"
+        x: 211
+        y: 483
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - text: "i = 1"
+        style: "m21"
+        color: "#5f6368"
+        x: 375
+        y: 175
+        width: 102
+        height: 26
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 362
+        y: 207
+        color: "#404040"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "64"
+        style: "m25"
+        color: "#ffffff"
+        x: 375
+        y: 214
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 362
+        y: 266
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "40"
+        style: "m25"
+        color: "#545c69"
+        x: 375
+        y: 273
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - line: { from: [426.2, 322.6], to: [426.2, 360.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 64 }
+        x: 362
+        y: 366
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "SP 1"
+        style: "b25"
+        color: "#1f2328"
+        x: 375
+        y: 372
+        width: 102
+        height: 51
+        align: "center"
+        valign: "middle"
+      - line: { from: [426.2, 435.2], to: [426.2, 471.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 51 }
+        x: 362
+        y: 476
+        color: "#686868"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: "104"
+        style: "m25"
+        color: "#ffffff"
+        x: 375
+        y: 483
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - text: "i = 2"
+        style: "m21"
+        color: "#5f6368"
+        x: 539
+        y: 175
+        width: 102
+        height: 26
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 526
+        y: 207
+        color: "#c8c8c8"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "200"
+        style: "m25"
+        color: "#0b0c0f"
+        x: 539
+        y: 214
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 526
+        y: 266
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "40"
+        style: "m25"
+        color: "#545c69"
+        x: 539
+        y: 273
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - line: { from: [590.1, 322.6], to: [590.1, 360.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 64 }
+        x: 526
+        y: 366
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "SP 2"
+        style: "b25"
+        color: "#1f2328"
+        x: 539
+        y: 372
+        width: 102
+        height: 51
+        align: "center"
+        valign: "middle"
+      - line: { from: [590.1, 435.2], to: [590.1, 471.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 51 }
+        x: 526
+        y: 476
+        color: "#f0f0f0"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: "240"
+        style: "m25"
+        color: "#0b0c0f"
+        x: 539
+        y: 483
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - text: "i = 3"
+        style: "m21"
+        color: "#5f6368"
+        x: 703
+        y: 175
+        width: 102
+        height: 26
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 690
+        y: 207
+        color: "#1f1f1f"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "31"
+        style: "m25"
+        color: "#ffffff"
+        x: 703
+        y: 214
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 690
+        y: 266
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "40"
+        style: "m25"
+        color: "#545c69"
+        x: 703
+        y: 273
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - line: { from: [753.9, 322.6], to: [753.9, 360.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 64 }
+        x: 690
+        y: 366
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "SP 3"
+        style: "b25"
+        color: "#1f2328"
+        x: 703
+        y: 372
+        width: 102
+        height: 51
+        align: "center"
+        valign: "middle"
+      - line: { from: [753.9, 435.2], to: [753.9, 471.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 51 }
+        x: 690
+        y: 476
+        color: "#474747"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: "71"
+        style: "m25"
+        color: "#ffffff"
+        x: 703
+        y: 483
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - text: "i = 31"
+        style: "m21"
+        color: "#5f6368"
+        x: 1030
+        y: 175
+        width: 102
+        height: 26
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 1018
+        y: 207
+        color: "#5a5a5a"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "90"
+        style: "m25"
+        color: "#ffffff"
+        x: 1030
+        y: 214
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - rect: { width: 128, height: 51 }
+        x: 1018
+        y: 266
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "40"
+        style: "m25"
+        color: "#545c69"
+        x: 1030
+        y: 273
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - line: { from: [1081.6, 322.6], to: [1081.6, 360.9], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 64 }
+        x: 1018
+        y: 366
+        color: "#ffffff"
+        border: { color: "#bdc1c6", width: 1.78 }
+      - text: "SP 31"
+        style: "b25"
+        color: "#1f2328"
+        x: 1030
+        y: 372
+        width: 102
+        height: 51
+        align: "center"
+        valign: "middle"
+      - line: { from: [1081.6, 435.2], to: [1081.6, 471.0], width: 2.67, start: "none", end: "arrow" }
+        color: "#5f6368"
+      - rect: { width: 128, height: 51 }
+        x: 1018
+        y: 476
+        color: "#828282"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: "130"
+        style: "m25"
+        color: "#0b0c0f"
+        x: 1030
+        y: 483
+        width: 102
+        height: 38
+        align: "center"
+        valign: "middle"
+      - image: "images/dot.png"
+        x: 894
+        y: 228
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 913
+        y: 228
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 932
+        y: 228
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 894
+        y: 287
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 913
+        y: 287
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 932
+        y: 287
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 894
+        y: 394
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 913
+        y: 394
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 932
+        y: 394
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 894
+        y: 497
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 913
+        y: 497
+        width: 9
+        height: 9
+      - image: "images/dot.png"
+        x: 932
+        y: 497
+        width: 9
+        height: 9
+      - text: "One instruction, 32 pixels brightened, all in the same cycle"
+        style: "r25"
+        color: "#5f6368"
+        x: 77
+        y: 572
+        width: 1126
+        height: 38
+        align: "center"
+        valign: "middle"
+      - board: { size: 160, yaw: 205, tilt: 55, roll: -15 }
+        x: 1140
+        y: 74
+  - elements:
+      - text: "How?"
+        style: "b46"
+        color: "#1f2328"
+        x: 77
+        y: 45
+        width: 922
+        height: 109
+        align: "left"
+        valign: "middle"
+      - text: "C"
+        style: "b20"
+        color: "#5f6368"
+        x: 77
+        y: 141
+        width: 40
+        height: 26
+        align: "left"
+        valign: "top"
+      - text: "RISC-V (gcc -O2)"
+        style: "b20"
+        color: "#5f6368"
+        x: 792
+        y: 141
+        width: 226
+        height: 26
+        align: "left"
+        valign: "top"
+      - rect: { width: 631, height: 217 }
+        x: 64
+        y: 179
+        color: "#d6dae2"
+      - text: [{"runs": ["GPGPU_GLOBAL void brighten(const uint8_t *in,\n                           uint8_t *out, int k) {\n    unsigned int i = gpgpu_block_idx_x() * 32\n                     + gpgpu_thread_idx();\n\n    out[i] = ", {"text": "in[i] + k", "color": "#147a6a"}, ";\n}"]}]
+        style: "m20"
+        color: "#0b0c0f"
+        x: 77
+        y: 186
+        width: 605
+        height: 204
+        align: "left"
+        valign: "middle"
+        line_spacing: 0.86
+      - rect: { width: 444, height: 326 }
+        x: 779
+        y: 179
+        color: "#d6dae2"
+      - text: [{"runs": ["brighten:\n  slli a5, tp, 16  ", {"text": "# block index", "color": "#545c69"}, "\n  srli a5, a5, 16\n  slli a5, a5, 5   ", {"text": "# × 32", "color": "#545c69"}, "\n  mv   a4, t6      ", {"text": "# lane 0..31", "color": "#545c69"}, "\n  add  a5, a5, a4  ", {"text": "# i", "color": "#545c69"}, "\n  add  a0, a0, a5  ", {"text": "# &in[i]", "color": "#545c69"}, "\n  lbu  a4, 0(a0)   ", {"text": "# load pixel", "color": "#545c69"}, "\n  add  a1, a1, a5  ", {"text": "# &out[i]", "color": "#545c69"}, {"text": "\n  add  a4, a4, a2", "color": "#147a6a"}, "  ", {"text": "# pixel + k", "color": "#545c69"}, "\n  sb   a4, 0(a1)   ", {"text": "# store", "color": "#545c69"}, "\n  ret"]}]
+        style: "m20"
+        color: "#0b0c0f"
+        x: 792
+        y: 186
+        width: 418
+        height: 314
+        align: "left"
+        valign: "middle"
+        line_spacing: 0.86
+      - text: "Every lane runs the same 11 instructions; only i, from the lane number, differs"
+        style: "r23"
+        color: "#545c69"
+        x: 77
+        y: 613
+        width: 1126
+        height: 38
+        align: "center"
+        valign: "middle"
+      - rect: { width: 164, height: 128 }
+        x: 64
+        y: 450
+        color: "#d6dae2"
+        border: { color: "#c9d1dc", width: 1.78 }
+      - text: ["Kernel", {"text": "brighten.c", "style": "m18", "color": "#545c69"}]
+        style: "b25"
+        color: "#0b0c0f"
+        x: 77
+        y: 456
+        width: 138
+        height: 115
+        align: "center"
+        valign: "middle"
+        line_spacing: 0.86
+      - line: { from: [231.4, 513.8], to: [270.9, 513.8], width: 2.67, start: "none", end: "arrow" }
+        color: "#545c69"
+      - rect: { width: 200, height: 128 }
+        x: 271
+        y: 450
+        color: "#ffffff"
+        border: { color: "#c9d1dc", width: 1.78 }
+      - text: ["Compile + link", {"text": "brighten.elf", "style": "m18", "color": "#545c69"}]
+        style: "b25"
+        color: "#0b0c0f"
+        x: 281
+        y: 456
+        width: 180
+        height: 115
+        align: "center"
+        valign: "middle"
+        line_spacing: 0.86
+      - line: { from: [470.6, 513.8], to: [512.8, 513.8], width: 2.67, start: "none", end: "arrow" }
+        color: "#545c69"
+      - rect: { width: 182, height: 128 }
+        x: 513
+        y: 450
+        color: "#ffffff"
+        border: { color: "#147a6a", width: 3.56 }
+      - text: ["Disassemble", {"text": "brighten.asm", "style": "m18", "color": "#147a6a"}]
+        style: "b25"
+        color: "#147a6a"
+        x: 525
+        y: 456
+        width: 160
+        height: 115
+        align: "center"
+        valign: "middle"
+        line_spacing: 0.86
+      - board: { size: 190, yaw: 145, tilt: 45, roll: 0 }
+        x: 1126
+        y: 88
+  - elements:
+      - text: "How it runs on hardware"
         style: "b46"
         color: "#1f2328"
         x: 77
@@ -72,9 +1323,6 @@ slides:
         height: 109
         align: "left"
         valign: "middle"
-      - board: { size: 420, yaw: 180, tilt: 45, roll: 0, spin: 30 }
-        x: 339
-        y: 352
       - rect: { width: 557, height: 192 }
         x: 659
         y: 166
@@ -96,16 +1344,16 @@ slides:
       - text: "ARM Cortex-A9"
         style: "b23"
         color: "#1f2328"
-        x: 691
+        x: 683
         y: 218
-        width: 160
+        width: 175
         height: 109
         align: "center"
         valign: "middle"
       - rect: { width: 173, height: 122 }
         x: 1024
         y: 211
-        color: "#b03931"
+        color: "#147a6a"
       - text: ["GPGPU", {"text": "32 lanes", "style": "r20", "color": "#ffffff"}]
         style: "b23"
         color: "#ffffff"
@@ -115,6 +1363,7 @@ slides:
         height: 109
         align: "center"
         valign: "middle"
+        line_spacing: 0.86
       - text: "launch"
         style: "r18"
         color: "#5f6368"
@@ -152,26 +1401,8 @@ slides:
         valign: "middle"
       - line: { from: [770.6, 332.8], to: [770.6, 409.6], width: 2.67, start: "arrow", end: "arrow" }
         color: "#5f6368"
-      - text: "cached"
-        style: "r18"
-        color: "#5f6368"
-        x: 791
-        y: 358
-        width: 115
-        height: 26
-        align: "left"
-        valign: "top"
       - line: { from: [1109.8, 332.8], to: [1109.8, 409.6], width: 2.67, start: "arrow", end: "arrow" }
         color: "#5f6368"
-      - text: "no cache"
-        style: "r18"
-        color: "#5f6368"
-        x: 934
-        y: 358
-        width: 156
-        height: 26
-        align: "right"
-        valign: "top"
       - line: { from: [1109.8, 486.4], to: [1109.8, 537.6], width: 2.67, start: "none", end: "arrow" }
         color: "#5f6368"
       - rect: { width: 224, height: 58 }
@@ -179,7 +1410,7 @@ slides:
         y: 538
         color: "none"
         border: { color: "#bdc1c6", width: 1.78 }
-      - text: "HDMI scanout"
+      - text: "HDMI"
         style: "b21"
         color: "#1f2328"
         x: 986
@@ -188,778 +1419,33 @@ slides:
         height: 45
         align: "center"
         valign: "middle"
+      - board: { size: 420, yaw: 180, tilt: 45, roll: 0, spin: 30 }
+        x: 339
+        y: 352
   - elements:
-      - text: "One pipeline, 32 lanes"
-        style: "b46"
-        color: "#1f2328"
-        x: 77
-        y: 45
-        width: 1011
-        height: 109
-        align: "left"
-        valign: "middle"
-      - rect: { width: 109, height: 384 }
-        x: 291
-        y: 198
-        color: "#d9dce0"
-      - text: "IF"
-        style: "b28"
-        color: "#1f2328"
-        x: 304
-        y: 205
+      - text: "Questions?"
+        style: "b71"
+        color: "#0b0c0f"
+        x: 13
+        y: 141
+        width: 1254
+        height: 99
+        align: "center"
+        valign: "top"
+      - image: "images/uth-logo.png"
+        x: 1146
+        y: 38
         width: 83
-        height: 371
-        align: "center"
-        valign: "middle"
-      - rect: { width: 109, height: 384 }
-        x: 419
-        y: 198
-        color: "#d9dce0"
-      - text: "ID"
-        style: "b28"
-        color: "#1f2328"
-        x: 432
-        y: 205
-        width: 83
-        height: 371
-        align: "center"
-        valign: "middle"
-      - line: { from: [400.0, 390.4], to: [419.2, 390.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - text: "lane 0"
+        height: 83
+      - text: "Tsiantos Dimitrios | Tsogkas Panagiotis Nikolaos | Nikas Ioannis Iason"
         style: "r20"
-        color: "#5f6368"
-        x: 554
-        y: 205
-        width: 70
-        height: 51
-        align: "left"
-        valign: "middle"
-      - line: { from: [528.0, 230.4], to: [540.8, 230.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 102, height: 64 }
-        x: 650
-        y: 198
-        color: "#b03931"
-      - text: "EX"
-        style: "b21"
-        color: "#ffffff"
-        x: 662
-        y: 205
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 765
-        y: 198
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "MEM"
-        style: "b21"
-        color: "#1f2328"
-        x: 778
-        y: 205
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 880
-        y: 198
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "WB"
-        style: "b21"
-        color: "#1f2328"
-        x: 893
-        y: 205
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - text: "lane 1"
-        style: "r20"
-        color: "#5f6368"
-        x: 554
-        y: 285
-        width: 70
-        height: 51
-        align: "left"
-        valign: "middle"
-      - text: "lane 2"
-        style: "r20"
-        color: "#5f6368"
-        x: 554
-        y: 365
-        width: 70
-        height: 51
-        align: "left"
-        valign: "middle"
-      - text: "lane 31"
-        style: "r20"
-        color: "#5f6368"
-        x: 554
-        y: 525
-        width: 70
-        height: 51
-        align: "left"
-        valign: "middle"
-      - line: { from: [528.0, 310.4], to: [540.8, 310.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - line: { from: [528.0, 390.4], to: [540.8, 390.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - line: { from: [528.0, 550.4], to: [540.8, 550.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 102, height: 64 }
-        x: 650
-        y: 278
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "EX"
-        style: "b21"
-        color: "#1f2328"
-        x: 662
-        y: 285
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 650
-        y: 358
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "EX"
-        style: "b21"
-        color: "#1f2328"
-        x: 662
-        y: 365
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 650
-        y: 518
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "EX"
-        style: "b21"
-        color: "#1f2328"
-        x: 662
-        y: 525
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 765
-        y: 278
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "MEM"
-        style: "b21"
-        color: "#1f2328"
-        x: 778
-        y: 285
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 765
-        y: 358
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "MEM"
-        style: "b21"
-        color: "#1f2328"
-        x: 778
-        y: 365
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 765
-        y: 518
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "MEM"
-        style: "b21"
-        color: "#1f2328"
-        x: 778
-        y: 525
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 880
-        y: 278
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "WB"
-        style: "b21"
-        color: "#1f2328"
-        x: 893
-        y: 285
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 880
-        y: 358
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "WB"
-        style: "b21"
-        color: "#1f2328"
-        x: 893
-        y: 365
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - rect: { width: 102, height: 64 }
-        x: 880
-        y: 518
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "WB"
-        style: "b21"
-        color: "#1f2328"
-        x: 893
-        y: 525
-        width: 77
-        height: 51
-        align: "center"
-        valign: "middle"
-      - text: "shared"
-        style: "r20"
-        color: "#5f6368"
-        x: 304
-        y: 595
-        width: 211
-        height: 32
-        align: "center"
-        valign: "top"
-      - text: "per lane"
-        style: "r20"
-        color: "#5f6368"
-        x: 662
-        y: 595
-        width: 307
-        height: 32
-        align: "center"
-        valign: "top"
-      - rect: { width: 4, height: 4 }
-        x: 587
-        y: 456
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 587
-        y: 468
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 587
-        y: 480
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 699
-        y: 456
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 699
-        y: 468
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 699
-        y: 480
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 814
-        y: 456
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 814
-        y: 468
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 814
-        y: 480
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 929
-        y: 456
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 929
-        y: 468
-        color: "#5f6368"
-      - rect: { width: 4, height: 4 }
-        x: 929
-        y: 480
-        color: "#5f6368"
-      - board: { size: 280, yaw: 165, tilt: 70, roll: 90 }
-        x: 1125
-        y: 400
-  - elements:
-      - text: "Memory and caches"
-        style: "b46"
-        color: "#1f2328"
-        x: 77
-        y: 45
-        width: 922
-        height: 109
-        align: "left"
-        valign: "middle"
-      - rect: { width: 384, height: 326 }
-        x: 64
-        y: 179
-        color: "none"
-        border: { color: "#b03931", width: 2.67 }
-      - text: "GPGPU"
-        style: "b23"
-        color: "#b03931"
-        x: 90
-        y: 188
-        width: 333
-        height: 32
-        align: "left"
-        valign: "top"
-      - rect: { width: 333, height: 115 }
-        x: 90
-        y: 230
-        color: "#d9dce0"
-      - text: "IMEM"
-        style: "b21"
-        color: "#1f2328"
-        x: 102
-        y: 237
-        width: 307
-        height: 102
-        align: "center"
-        valign: "middle"
-      - rect: { width: 333, height: 115 }
-        x: 90
-        y: 365
-        color: "#d9dce0"
-      - text: "Shared memory"
-        style: "b21"
-        color: "#1f2328"
-        x: 102
-        y: 371
-        width: 307
-        height: 102
-        align: "center"
-        valign: "middle"
-      - rect: { width: 384, height: 326 }
-        x: 832
-        y: 179
-        color: "none"
-        border: { color: "#bdc1c6", width: 2.67 }
-      - text: "ARM Cortex-A9"
-        style: "b23"
-        color: "#1f2328"
-        x: 858
-        y: 188
-        width: 333
-        height: 32
-        align: "left"
-        valign: "top"
-      - rect: { width: 333, height: 115 }
-        x: 858
-        y: 230
-        color: "#d9dce0"
-      - text: "L1"
-        style: "b21"
-        color: "#1f2328"
-        x: 870
-        y: 237
-        width: 307
-        height: 102
-        align: "center"
-        valign: "middle"
-      - rect: { width: 333, height: 115 }
-        x: 858
-        y: 365
-        color: "#d9dce0"
-      - text: "L2"
-        style: "b21"
-        color: "#1f2328"
-        x: 870
-        y: 371
-        width: 307
-        height: 102
-        align: "center"
-        valign: "middle"
-      # - rect: { width: 320, height: 326 }
-      #   x: 480
-      #   y: 179
-      #   color: "#ebc9c4"
-      # - text: "flush · invalidate"
-      #   style: "b25"
-      #   color: "#b03931"
-      #   x: 493
-      #   y: 186
-      #   width: 294
-      #   height: 314
-      #   align: "center"
-      #   valign: "middle"
-      - rect: { width: 435, height: 83 }
-        x: 781
-        y: 570
-        color: "#d9dce0"
-      - text: "Host"
-        style: "b21"
-        color: "#1f2328"
-        x: 794
-        y: 576
-        width: 410
-        height: 70
-        align: "center"
-        valign: "middle"
-      - rect: { width: 307, height: 83 }
-        x: 461
-        y: 570
-        color: "#d9dce0"
-      - text: "Framebuffers"
-        style: "b21"
-        color: "#1f2328"
-        x: 474
-        y: 576
-        width: 282
-        height: 70
-        align: "center"
-        valign: "middle"
-      - rect: { width: 384, height: 83 }
-        x: 64
-        y: 570
-        color: "#d9dce0"
-      - text: "GMEM"
-        style: "b21"
-        color: "#1f2328"
-        x: 77
-        y: 576
-        width: 358
-        height: 70
-        align: "center"
-        valign: "middle"
-      - text: "DDR3"
-        style: "r18"
-        color: "#5f6368"
-        x: 77
+        color: "#545c69"
+        x: 13
         y: 662
-        width: 1126
-        height: 26
-        align: "center"
-        valign: "top"
-      - line: { from: [256.0, 505.6], to: [256.0, 569.6], width: 2.67, start: "arrow", end: "arrow" }
-        color: "#b03931"
-      - text: "no cache"
-        style: "b18"
-        color: "#b03931"
-        x: 278
-        y: 521
-        width: 166
-        height: 26
-        align: "left"
-        valign: "top"
-      - line: { from: [1024.0, 505.6], to: [1024.0, 569.6], width: 2.67, start: "arrow", end: "arrow" }
-        color: "#5f6368"
-      - text: "cached"
-        style: "r18"
-        color: "#5f6368"
-        x: 838
-        y: 521
-        width: 166
-        height: 26
-        align: "right"
-        valign: "top"
-      - board: { size: 200, yaw: 192, tilt: 80, roll: 0 }
-        x: 1110
-        y: 96
-  - elements:
-      - text: "Launching a kernel"
-        style: "b46"
-        color: "#1f2328"
-        x: 77
-        y: 45
-        width: 922
-        height: 109
-        align: "left"
-        valign: "middle"
-      - text: "C"
-        style: "b20"
-        color: "#5f6368"
-        x: 77
-        y: 160
-        width: 550
-        height: 26
-        align: "left"
-        valign: "top"
-      - rect: { width: 576, height: 288 }
-        x: 64
-        y: 192
-        color: "#d9dce0"
-      - text: "GPGPU_GLOBAL void vecadd(const int *x,\n                const int *y, int *sum)\n{\n    unsigned int i = gpgpu_block_idx_x() * 32\n                   + gpgpu_thread_idx();\n    sum[i] = x[i] + y[i];\n}\n\ngpgpu_launch(vecadd, gpgpu_dim3(n / 32), a, b, c);"
-        style: "m17"
-        color: "#1f2328"
-        x: 77
-        y: 198
-        width: 550
-        height: 275
-        align: "left"
-        valign: "middle"
-        line_spacing: 0.92
-      - text: "RISC-V"
-        style: "b20"
-        color: "#5f6368"
-        x: 678
-        y: 160
-        width: 525
-        height: 26
-        align: "left"
-        valign: "top"
-      - rect: { width: 550, height: 288 }
-        x: 666
-        y: 192
-        color: "#d9dce0"
-      - text: "slli a5,tp,0x10\nsrli a5,a5,0x10\nslli a5,a5,0x5\nmv   a4,t6\nadd  a5,a5,a4\nslli a5,a5,0x2\nadd  a0,a0,a5\nadd  a1,a1,a5\nlw   a4,0(a0)\nlw   a3,0(a1)\nadd  a2,a2,a5\nadd  a4,a4,a3\nsw   a4,0(a2)\nret"
-        style: "m17"
-        color: "#1f2328"
-        x: 678
-        y: 198
-        width: 525
-        height: 275
-        align: "left"
-        valign: "middle"
-        line_spacing: 0.8
-      - rect: { width: 205, height: 154 }
-        x: 64
-        y: 512
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "1  Build"
-        style: "b21"
-        color: "#1f2328"
-        x: 77
-        y: 518
-        width: 179
-        height: 141
+        width: 1254
+        height: 52
         align: "center"
         valign: "middle"
-      - line: { from: [268.8, 588.8], to: [300.8, 588.8], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 205, height: 154 }
-        x: 301
-        y: 512
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "2  Describe"
-        style: "b21"
-        color: "#1f2328"
-        x: 314
-        y: 518
-        width: 179
-        height: 141
-        align: "center"
-        valign: "middle"
-      - line: { from: [505.6, 588.8], to: [537.6, 588.8], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 205, height: 154 }
-        x: 538
-        y: 512
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "3  Start"
-        style: "b21"
-        color: "#1f2328"
-        x: 550
-        y: 518
-        width: 179
-        height: 141
-        align: "center"
-        valign: "middle"
-      - line: { from: [742.4, 588.8], to: [774.4, 588.8], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 205, height: 154 }
-        x: 774
-        y: 512
-        color: "#b03931"
-      - text: "4  Run"
-        style: "b21"
-        color: "#ffffff"
-        x: 787
-        y: 518
-        width: 179
-        height: 141
-        align: "center"
-        valign: "middle"
-      - line: { from: [979.2, 588.8], to: [1011.2, 588.8], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 205, height: 154 }
-        x: 1011
-        y: 512
-        color: "#ffffff"
-        border: { color: "#bdc1c6", width: 1.78 }
-      - text: "5  Finish"
-        style: "b21"
-        color: "#1f2328"
-        x: 1024
-        y: 518
-        width: 179
-        height: 141
-        align: "center"
-        valign: "middle"
-      - board: { size: 190, yaw: 145, tilt: 45, roll: 0 }
-        x: 1120
-        y: 90
-  - elements:
-      - text: "What it runs"
-        style: "b46"
-        color: "#1f2328"
-        x: 77
-        y: 45
-        width: 922
-        height: 109
-        align: "left"
-        valign: "middle"
-      - rect: { width: 269, height: 173 }
-        x: 64
-        y: 179
-        color: "#d9dce0"
-      - text: "3D graphics"
-        style: "b25"
-        color: "#1f2328"
-        x: 77
-        y: 186
-        width: 243
-        height: 160
-        align: "center"
-        valign: "middle"
-      - rect: { width: 269, height: 173 }
-        x: 358
-        y: 179
-        color: "#d9dce0"
-      - text: "Physics"
-        style: "b25"
-        color: "#1f2328"
-        x: 371
-        y: 186
-        width: 243
-        height: 160
-        align: "center"
-        valign: "middle"
-      - rect: { width: 269, height: 173 }
-        x: 653
-        y: 179
-        color: "#d9dce0"
-      - text: "Fractals"
-        style: "b25"
-        color: "#1f2328"
-        x: 666
-        y: 186
-        width: 243
-        height: 160
-        align: "center"
-        valign: "middle"
-      - rect: { width: 269, height: 173 }
-        x: 947
-        y: 179
-        color: "#d9dce0"
-      - text: "A language model"
-        style: "b25"
-        color: "#1f2328"
-        x: 960
-        y: 186
-        width: 243
-        height: 160
-        align: "center"
-        valign: "middle"
-      - rect: { width: 1152, height: 237 }
-        x: 64
-        y: 390
-        color: "#ebc9c4"
-      - text: "This deck"
-        style: "b25"
-        color: "#b03931"
-        x: 102
-        y: 406
-        width: 1075
-        height: 38
-        align: "left"
-        valign: "top"
-      - rect: { width: 237, height: 134 }
-        x: 96
-        y: 461
-        color: "#ffffff"
-      - text: "slides.yaml"
-        style: "m21"
-        color: "#1f2328"
-        x: 109
-        y: 467
-        width: 211
-        height: 122
-        align: "center"
-        valign: "middle"
-      - line: { from: [332.8, 527.4], to: [380.2, 527.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 237, height: 134 }
-        x: 380
-        y: 461
-        color: "#ffffff"
-      - text: "generate.py"
-        style: "m21"
-        color: "#1f2328"
-        x: 393
-        y: 467
-        width: 211
-        height: 122
-        align: "center"
-        valign: "middle"
-      - line: { from: [617.0, 527.4], to: [664.3, 527.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 237, height: 134 }
-        x: 664
-        y: 461
-        color: "#ffffff"
-      - text: "host program"
-        style: "b21"
-        color: "#1f2328"
-        x: 677
-        y: 467
-        width: 211
-        height: 122
-        align: "center"
-        valign: "middle"
-      - line: { from: [901.1, 527.4], to: [948.5, 527.4], width: 2.67, start: "none", end: "arrow" }
-        color: "#5f6368"
-      - rect: { width: 237, height: 134 }
-        x: 948
-        y: 461
-        color: "#b03931"
-      - text: "5 kernels"
-        style: "b21"
-        color: "#ffffff"
-        x: 961
-        y: 467
-        width: 211
-        height: 122
-        align: "center"
-        valign: "middle"
-      - text: "riscv-gpgpu.github.io · github.com/RISCV-GPGPU/GPGPU"
-        style: "r21"
-        color: "#5f6368"
-        x: 77
-        y: 646
-        width: 1126
-        height: 32
-        align: "center"
-        valign: "top"
-      - board: { size: 180, yaw: 205, tilt: 55, roll: -15 }
-        x: 1125
-        y: 90
+      - board: { size: 370, yaw: 180, tilt: 48, roll: 0 }
+        x: 640
+        y: 368

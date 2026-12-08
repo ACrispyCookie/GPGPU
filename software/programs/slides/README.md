@@ -120,7 +120,14 @@ like English. An image that is missing becomes a placeholder with its name,
 and the build says so.
 
 A text can be a list of paragraphs, each a string or a mapping with `text`,
-`style` and `color`, one under the other.
+`style` and `color`, one under the other. A paragraph with `runs` instead of
+`text` changes color inside a line, in one font: each run is a string, in the
+paragraph's color, or a mapping with `text` and `color`:
+
+```yaml
+      - text: [{ runs: ["out[i] = ", { text: "in[i] + k", color: "#147a6a" }, ";"] }]
+        style: code
+```
 
 ### The board
 
