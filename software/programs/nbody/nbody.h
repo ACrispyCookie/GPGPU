@@ -121,4 +121,29 @@ static inline __attribute__((always_inline)) void nbody_accel(int xi, int yi, co
     *ay = sy;
 }
 
+/* ---- The live view (nbody show): what the draw kernels and host.c share ---- */
+
+#define NB_W 1280
+#define NB_H 720
+#define NB_MAX_DISCS 1536 /* the discs of one launch: last frame's to erase, then this frame's */
+
+/* A disc is two words: x | y << 16 (16-bit signed each, the screen pixel of
+ * its center), then color | radius << 24. Color 0 erases: the background. */
+static inline __attribute__((always_inline)) unsigned int nb_disc_xy(int x, int y)
+{
+    return ((unsigned int)x & 0xFFFFu) | ((unsigned int)y << 16);
+}
+
+static inline __attribute__((always_inline)) unsigned int nb_disc_cr(unsigned int color, unsigned int r)
+{
+    return (color & 0xFFFFFFu) | (r << 24);
+}
+
+/* The background of row y: deep blue at the top to near black, never 0. */
+static inline __attribute__((always_inline)) unsigned int nb_background(unsigned int y)
+{
+    unsigned int b = 24u - ((y * 20u) >> 10);
+    return (2u << 16) | ((b >> 1) << 8) | b;
+}
+
 #endif // nbody_h

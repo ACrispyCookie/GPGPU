@@ -697,6 +697,7 @@ int gpgpu_main(int argc, char **argv)
     if (tokens > S - 1)
         tokens = S - 1;
 
+    disp.clock_khz = props.clock_khz; /* the subtitle: "GPGPU @ ... MHz", or "(simulator)" for 0 */
     disp.model = D == 64 ? "stories260K" : D == 288 ? "stories15M" : D == 512 ? "stories42M" : D == 576 ? "SmolLM2-135M" : D == 768 ? "stories110M" : "llama";
     for (uint32_t i = 0; i < hdr[H_N_MATS]; i++) {
         matrix_t m = matrix((int)i);
