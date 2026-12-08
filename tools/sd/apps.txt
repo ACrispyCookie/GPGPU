@@ -32,7 +32,7 @@ data    = ~/Desktop/for-report-gpgpu/llm-data/wsmol_chat.bin @ 0x08000000
 
 [app]
 title   = TinyStories 15M
-info    = A 15M-parameter story model; the cyan opening is given, the GPU writes the rest. q: menu
+info    = A 15M-parameter story model. We give the first sentence (cyan), the GPU writes on. q: menu
 program = llm
 # p=: the opening, "Once upon a time, there was a little computer that could
 # think fast." (token ids: python3 software/programs/llm/tools/llm.py generate
@@ -42,7 +42,7 @@ data    = ~/Desktop/for-report-gpgpu/llm-data/w15M.bin @ 0x08000000
 
 [app]
 title   = TinyStories 260K
-info    = The smallest model, 260K parameters, from the same kind of opening. q: menu
+info    = The smallest model, 260K parameters. It also starts from a first sentence we give. q: menu
 program = llm
 # p=: "Once upon a time, there was a little dog named Max." (stories260K.bin,
 # tok512.bin)
