@@ -1,0 +1,1119 @@
+# The deck the slides2 program plays: the group's Google Slides presentation of the GPGPU.
+# Made by a converter from the Google deck; the format is in README.md.
+
+defaults:
+  background: { color: "#fafaf8" }
+  color: "#1f2328"
+  transition: { type: fade, duration: 500 }
+  hold: 6000
+  board: { fly: 1400 }
+
+styles:
+  Inter-Bold-12: { font: fonts/Inter-Bold.ttf, size: 12 }
+  Inter-Bold-16: { font: fonts/Inter-Bold.ttf, size: 16 }
+  Inter-Regular-12: { font: fonts/Inter-Regular.ttf, size: 12 }
+  Inter-Regular-16: { font: fonts/Inter-Regular.ttf, size: 16 }
+  Inter-Regular-21: { font: fonts/Inter-Regular.ttf, size: 21 }
+  Inter-Regular-24: { font: fonts/Inter-Regular.ttf, size: 24 }
+  JetBrainsMono-Bold-13: { font: fonts/JetBrainsMono-Bold.ttf, size: 13 }
+  JetBrainsMono-Regular-13: { font: fonts/JetBrainsMono-Regular.ttf, size: 13 }
+  JetBrainsMono-Regular-15: { font: fonts/JetBrainsMono-Regular.ttf, size: 15 }
+  JetBrainsMono-Regular-16: { font: fonts/JetBrainsMono-Regular.ttf, size: 16 }
+  SpaceGrotesk-Bold-43: { font: fonts/SpaceGrotesk-Bold.ttf, size: 43 }
+  SpaceGrotesk-Bold-80: { font: fonts/SpaceGrotesk-Bold.ttf, size: 80 }
+  SpaceGrotesk-Regular-43: { font: fonts/SpaceGrotesk-Regular.ttf, size: 43 }
+  SpaceGrotesk-Regular-80: { font: fonts/SpaceGrotesk-Regular.ttf, size: 80 }
+
+slides:
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "ECE 565 · PROJECTS"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "RISC-V GPGPU"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-80"
+        x: 85
+        y: 258
+      - text: "A 32-lane SIMT GPU built from RISC-V cores, running C"
+        color: "#4a5260"
+        style: "Inter-Regular-21"
+        x: 85
+        y: 372
+      - text: "kernels on a Zynq-7020 next to an ARM host."
+        color: "#4a5260"
+        style: "Inter-Regular-21"
+        x: 85
+        y: 402
+      - text: "Tsiantos Dimitrios · Tsogkas Panagiotis Nikolaos · Nikas Ioannis Iason"
+        color: "#6b7280"
+        style: "Inter-Regular-16"
+        x: 85
+        y: 612
+      - board: { size: 397, yaw: 180, tilt: 48, roll: 0 }
+        x: 952
+        y: 352
+  - background: { color: "#af3d32" }
+    elements:
+      - text: "SECTION 01"
+        color: "#ffdbd6"
+        style: "Inter-Bold-16"
+        x: 95
+        y: 89
+      - text: "What is a GPU?"
+        color: "#fafaf8"
+        style: "SpaceGrotesk-Bold-80"
+        x: 95
+        y: 215
+      - text: "And why use one?"
+        color: "#ffdbd6"
+        style: "Inter-Regular-21"
+        x: 95
+        y: 332
+      - board: { size: 397, yaw: 180, tilt: 45, roll: 0, spin: 30 }
+        x: 952
+        y: 352
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "THE BUILDING BLOCK"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "RISC-V 5-stage pipeline"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 210
+        width: 20
+        height: 20
+      - text: "1"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 910
+        y: 212
+      - text: "Forwarding: EX/MEM and MEM/WB"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 208
+      - text: "back to the ALU"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 229
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 264
+        width: 20
+        height: 20
+      - text: "2"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 909
+        y: 267
+      - text: "Hazard unit stalls on load-use and"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 263
+      - text: "multiply"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 284
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 319
+        width: 20
+        height: 20
+      - text: "3"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 908
+        y: 322
+      - text: "Branches resolve in EX"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 318
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 354
+        width: 20
+        height: 20
+      - text: "4"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 908
+        y: 356
+      - text: "Multiplier but no division"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 353
+      - text: "implementation yet!"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 374
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 409
+        width: 20
+        height: 20
+      - text: "5"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 909
+        y: 411
+      - text: "Write-back to the regfile"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 408
+      - text: "1"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/pipeline.png"
+        x: 65
+        y: 200
+        width: 822
+        height: 439
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 554
+  - background: { color: "#fafaf8" }
+    hold: 15900
+    elements:
+      - text: "WHY A GPU?"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "1 worker vs 32 workers"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - text: "2"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/render-cpu.gif"
+        x: 329
+        y: 232
+        width: 320
+        height: 320
+      - image: "images/render-gpu.gif"
+        x: 665
+        y: 232
+        width: 320
+        height: 320
+      - text: "1 core"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 466
+        y: 561
+      - text: "32 cores"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 791
+        y: 561
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 98
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "FROM CORE TO GPU"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "Share the front end, copy the back end 32×"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - text: "WHAT CHANGED"
+        color: "#6b7280"
+        style: "Inter-Bold-16"
+        x: 949
+        y: 346
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 949
+        y: 384
+        width: 20
+        height: 20
+      - text: "1"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 957
+        y: 387
+      - text: "Fetch and decode once, broadcast"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 378
+      - text: "to every lane"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 398
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 949
+        y: 433
+        width: 20
+        height: 20
+      - text: "2"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 956
+        y: 435
+      - text: "A register file per lane, x31 holds"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 428
+      - text: "the lane ID"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 449
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 950
+        y: 488
+        width: 20
+        height: 20
+      - text: "3"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 956
+        y: 490
+      - text: "Lane 0 decides branches, so all"
+        color: "#000000"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 479
+      - text: "lanes must agree on the result"
+        color: "#000000"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 500
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 950
+        y: 539
+        width: 20
+        height: 20
+      - text: "4"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 956
+        y: 542
+      - text: "One lane waiting on memory stalls"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 530
+      - text: "all the lanes"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 979
+        y: 551
+      - text: "3"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/lanes.png"
+        x: 85
+        y: 184
+        width: 846
+        height: 452
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1097
+        y: 268
+  - background: { color: "#af3d32" }
+    elements:
+      - text: "SECTION 02"
+        color: "#ffdbd6"
+        style: "Inter-Bold-16"
+        x: 95
+        y: 89
+      - text: "Memory Wall"
+        color: "#fafaf8"
+        style: "SpaceGrotesk-Bold-80"
+        x: 95
+        y: 215
+      - text: "The problem with 32 cores"
+        color: "#ffdbd6"
+        style: "Inter-Regular-21"
+        x: 95
+        y: 338
+      - board: { size: 397, yaw: 180, tilt: 45, roll: 0, spin: 30 }
+        x: 952
+        y: 352
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "WHY MEMORY IS THE HARD PART"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "One port, 32 lanes"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - text: "4"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/one-port.png"
+        x: 134
+        y: 176
+        width: 973
+        height: 520
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 98
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "WHY MEMORY IS THE HARD PART"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "One by one, and slower"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - text: "5"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/one-by-one.png"
+        x: 85
+        y: 168
+        width: 973
+        height: 520
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 98
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "WHY MEMORY IS THE HARD PART"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "Saving grace: nearby addresses"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - text: "6"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/nearby.png"
+        x: 85
+        y: 171
+        width: 915
+        height: 520
+      - image: "images/circle-8x8-1f2328.png"
+        x: 1006
+        y: 203
+        width: 8
+        height: 8
+      - text: "Accesses for"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 189
+      - text: "far-apart data"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 221
+      - text: "need multiple trips"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 252
+      - text: "to memory"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 283
+      - image: "images/circle-8x8-1f2328.png"
+        x: 1006
+        y: 328
+        width: 8
+        height: 8
+      - text: "While accesses to"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 314
+      - text: "nearby address"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 345
+      - text: "need less and"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 377
+      - text: "optimally 1 trip."
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 1030
+        y: 408
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 98
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "INSIDE THE BLACK BOX"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "Memory subsystem: 32 ports, two backends"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - text: "7"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/memory-subsystem.png"
+        x: 75
+        y: 176
+        width: 848
+        height: 453
+      - image: "images/circle-8x8-1f2328.png"
+        x: 949
+        y: 197
+        width: 8
+        height: 8
+      - text: "We create groups"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 973
+        y: 183
+      - text: "of requests that"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 973
+        y: 214
+      - text: "are in nearby"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 973
+        y: 245
+      - text: "addresses and"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 973
+        y: 276
+      - text: "issue them as one"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 973
+        y: 308
+      - text: "request."
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 973
+        y: 339
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1091
+        y: 554
+  - background: { color: "#af3d32" }
+    elements:
+      - text: "SECTION 03"
+        color: "#ffdbd6"
+        style: "Inter-Bold-16"
+        x: 95
+        y: 89
+      - text: "Host & Kernels"
+        color: "#fafaf8"
+        style: "SpaceGrotesk-Bold-80"
+        x: 95
+        y: 215
+      - text: "How to use the GPU."
+        color: "#ffdbd6"
+        style: "Inter-Regular-21"
+        x: 95
+        y: 338
+      - board: { size: 397, yaw: 180, tilt: 45, roll: 0, spin: 30 }
+        x: 952
+        y: 352
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "THE WHOLE SYSTEM"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "Host, GPU and DDR on one Zynq-7020"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - image: "images/circle-8x8-1f2328.png"
+        x: 874
+        y: 204
+        width: 8
+        height: 8
+      - text: "A GPU cannot start executing"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 190
+      - text: "on its own, it needs someone"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 221
+      - text: "to send instructions and data"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 253
+      - image: "images/circle-8x8-1f2328.png"
+        x: 874
+        y: 312
+        width: 8
+        height: 8
+      - text: "When the GPU is done"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 298
+      - text: "executing, it notifies the ARM"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 329
+      - image: "images/circle-8x8-1f2328.png"
+        x: 874
+        y: 389
+        width: 8
+        height: 8
+      - text: "It can also draw to the screen"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 375
+      - text: "when it needs to"
+        color: "#1f2328"
+        style: "Inter-Regular-24"
+        x: 898
+        y: 406
+      - text: "8"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/system.png"
+        x: 62
+        y: 191
+        width: 806
+        height: 430
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 554
+  - background: { color: "#fafaf8" }
+    elements:
+      - image: "images/kernel-frame.png"
+        x: 85
+        y: 192
+        width: 802
+        height: 429
+      - text: "THE KERNEL"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "A C kernel to RISC-V"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - image: "images/panel-411x249-313843.png"
+        x: 115
+        y: 252
+        width: 411
+        height: 249
+      - image: "images/panel-411x34-4a5361.png"
+        x: 115
+        y: 252
+        width: 411
+        height: 34
+      - text: "vecadd.c"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-15"
+        x: 128
+        y: 256
+      - text: "C"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-15"
+        x: 503
+        y: 256
+      - rect: { width: 411, height: 215 }
+        x: 115
+        y: 286
+        color: "#313843"
+      - text: "GPGPU_GLOBAL"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 129
+        y: 297
+      - text: " void vecadd(int *x,int *y,int *sum)"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 222
+        y: 297
+      - text: "{"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 129
+        y: 317
+      - text: "    unsigned int i = "
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 129
+        y: 337
+      - text: "gpgpu_block_idx_x()"
+        color: "#f2857a"
+        style: "JetBrainsMono-Bold-13"
+        x: 292
+        y: 337
+      - text: [{"runs": [{"text": " * ", "color": "#d6dee8"}, {"text": "32", "color": "#c9a26b"}]}]
+        style: "JetBrainsMono-Regular-13"
+        x: 441
+        y: 337
+      - text: "                   + "
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 129
+        y: 357
+      - text: "gpgpu_thread_idx()"
+        color: "#f2857a"
+        style: "JetBrainsMono-Bold-13"
+        x: 292
+        y: 357
+      - text: ";"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 433
+        y: 357
+      - text: "    sum[i] = x[i] + y[i];"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 129
+        y: 377
+      - text: "}"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 129
+        y: 397
+      - text: "/* host (ARM) */"
+        color: "#8a93a0"
+        style: "JetBrainsMono-Regular-13"
+        x: 129
+        y: 437
+      - text: "gpgpu_launch"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 129
+        y: 457
+      - text: [{"runs": [{"text": "(vecadd, gpgpu_dim3(n/", "color": "#d6dee8"}, {"text": "32", "color": "#c9a26b"}, {"text": "),", "color": "#d6dee8"}, {"text": " ", "color": "#1f2328"}, {"text": "a, b, c);", "color": "#d6dee8"}]}]
+        style: "JetBrainsMono-Regular-13"
+        x: 222
+        y: 457
+      - image: "images/panel-264x336-313843.png"
+        x: 592
+        y: 252
+        width: 264
+        height: 336
+      - image: "images/panel-264x34-4a5361.png"
+        x: 592
+        y: 252
+        width: 264
+        height: 34
+      - text: "vecadd.s"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-15"
+        x: 605
+        y: 256
+      - text: "RV32IM"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-15"
+        x: 789
+        y: 256
+      - rect: { width: 264, height: 302 }
+        x: 592
+        y: 286
+        color: "#313843"
+      - text: "vecadd"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 611
+        y: 297
+      - text: ":"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 658
+        y: 297
+      - text: "slli"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 316
+      - text: "  a5,"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 674
+        y: 316
+      - text: "tp"
+        color: "#f2857a"
+        style: "JetBrainsMono-Bold-13"
+        x: 713
+        y: 316
+      - text: ",0x10"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 728
+        y: 316
+      - text: "srli"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 335
+      - text: "  a5,a5,0x10"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 674
+        y: 335
+      - text: "slli"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 354
+      - text: "  a5,a5,0x5"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 674
+        y: 354
+      - text: "mv"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 373
+      - text: "    a4,"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 658
+        y: 373
+      - text: "t6"
+        color: "#f2857a"
+        style: "JetBrainsMono-Bold-13"
+        x: 713
+        y: 373
+      - text: "add"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 392
+      - text: "   a5,a5,a4"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 666
+        y: 392
+      - text: "slli"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 411
+      - text: "  a5,a5,0x2"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 674
+        y: 411
+      - text: "add"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 430
+      - text: "   a0,a0,a5"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 666
+        y: 430
+      - text: "add"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 449
+      - text: "   a1,a1,a5"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 666
+        y: 449
+      - text: "lw"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 468
+      - text: "    a4,0(a0)"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 658
+        y: 468
+      - text: "lw"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 487
+      - text: "    a3,0(a1)"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 658
+        y: 487
+      - text: "add"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 506
+      - text: "   a2,a2,a5"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 666
+        y: 506
+      - text: "add"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 525
+      - text: "   a4,a4,a3"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 666
+        y: 525
+      - text: "sw"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 544
+      - text: "    a4,0(a2)"
+        color: "#d6dee8"
+        style: "JetBrainsMono-Regular-13"
+        x: 658
+        y: 544
+      - text: "ret"
+        color: "#f3c9c3"
+        style: "JetBrainsMono-Bold-13"
+        x: 642
+        y: 563
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 382
+        width: 20
+        height: 20
+      - text: "1"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 909
+        y: 384
+      - text: "Block index → "
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 380
+      - text: "tp"
+        color: "#1f2328"
+        style: "Inter-Bold-16"
+        x: 1043
+        y: 380
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 902
+        y: 416
+        width: 20
+        height: 20
+      - text: "2"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 908
+        y: 419
+      - text: "Lane id → "
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 932
+        y: 415
+      - text: "t6"
+        color: "#1f2328"
+        style: "Inter-Bold-16"
+        x: 1011
+        y: 415
+      - text: " (x31), per lane"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 1028
+        y: 415
+      - text: "9"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1228
+        y: 663
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 295
+        y: 322
+        width: 20
+        height: 20
+      - text: "1"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 303
+        y: 324
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 404
+        y: 378
+        width: 20
+        height: 20
+      - text: "2"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 410
+        y: 380
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 263
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "THE SOFTWARE"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "From C to the screen"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-43"
+        x: 85
+        y: 113
+      - image: "images/software.png"
+        x: 85
+        y: 192
+        width: 845
+        height: 373
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 950
+        y: 231
+        width: 20
+        height: 20
+      - text: "1"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 957
+        y: 233
+      - text: "riscv gcc builds the kernel,"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 980
+        y: 230
+      - text: "arm gcc the host"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 980
+        y: 251
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 950
+        y: 286
+        width: 20
+        height: 20
+      - text: "2"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 956
+        y: 288
+      - text: "GPU code and data ride"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 980
+        y: 285
+      - text: "inside the ARM program"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 980
+        y: 305
+      - image: "images/circle-20x20-fbfbf8-1f2328.png"
+        x: 950
+        y: 341
+        width: 20
+        height: 20
+      - text: "3"
+        color: "#1f2328"
+        style: "Inter-Bold-12"
+        x: 956
+        y: 343
+      - text: "Runtime: load, copy to"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 980
+        y: 340
+      - text: "GMEM, launch, wait IRQ"
+        color: "#1f2328"
+        style: "Inter-Regular-16"
+        x: 980
+        y: 360
+      - text: "10"
+        color: "#6b7280"
+        style: "JetBrainsMono-Regular-16"
+        x: 1218
+        y: 663
+      - board: { size: 236, yaw: 185, tilt: 60, roll: 0 }
+        x: 1050
+        y: 98
+  - background: { color: "#fafaf8" }
+    elements:
+      - text: "ECE 565 · PROJECTS"
+        color: "#b03a2e"
+        style: "Inter-Bold-16"
+        x: 85
+        y: 85
+      - text: "Questions?"
+        color: "#1f2328"
+        style: "SpaceGrotesk-Bold-80"
+        x: 85
+        y: 258
+      - text: "Thank you!"
+        color: "#4a5260"
+        style: "Inter-Regular-21"
+        x: 85
+        y: 372
+      - text: "Tsiantos Dimitrios · Tsogkas Panagiotis Nikolaos · Nikas Ioannis Iason"
+        color: "#6b7280"
+        style: "Inter-Regular-16"
+        x: 85
+        y: 612
+      - board: { size: 397, yaw: 180, tilt: 48, roll: 0 }
+        x: 952
+        y: 352
