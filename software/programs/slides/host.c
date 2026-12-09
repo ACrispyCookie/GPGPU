@@ -17,6 +17,7 @@
  * The 3D board (board_model_3d.h) is an element too: every frame it may move, the
  * host turns it into spans and slides_board draws them.
  */
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -33,6 +34,7 @@ typedef struct {
     int x, y;            /* origin */
     int sc;              /* scale, Q16 */
     unsigned int alpha;  /* 0..256 */
+    uint32_t pixels;     /* an image: the offset of the frame it shows */
     board_look_t board;  /* the board's pose; zero for the other elements */
 } look_t;
 
@@ -100,7 +102,7 @@ static look_t board_at(const slides_element_t *e, uint32_t t)
 {
     const slides_pose_t *p = &slides_board_poses[e->data];
     board_look_t to = pose_of(e), b = to;
-    look_t l = {1, e->x, e->y, SLIDES_ONE, SLIDES_OPAQUE, {0}};
+    look_t l = {1, e->x, e->y, SLIDES_ONE, SLIDES_OPAQUE, 0, {0}};
     if (play.has_from && t < p->fly_ms) {
         float k = (float)ease((int)((int64_t)t * SLIDES_ONE / p->fly_ms)) / (float)SLIDES_ONE;
         const board_look_t *f = &play.from;
@@ -118,14 +120,38 @@ static look_t board_at(const slides_element_t *e, uint32_t t)
     return l;
 }
 
+/* An animated image: its frames are {pixels, until} from e->data, until in ms
+ * from the first frame; the last until is how long it takes, and then it loops */
+static const uint32_t *frames_of(const slides_element_t *e) { return &slides_asset_data[e->data]; }
+
+/* The frame of an image at time t, and when it ends (*until, in the slide's time) */
+static uint32_t image_frame(const slides_element_t *e, uint32_t t, uint32_t *until)
+{
+    *until = UINT32_MAX;
+    if (e->count == 0)
+        return e->data;
+    const uint32_t *f = frames_of(e);
+    const uint32_t since = t > e->start_ms ? t - e->start_ms : 0u, loop = f[2 * e->count - 1];
+    const uint32_t into = since % loop, base = t - into;
+    uint32_t i = 0;
+    while (f[2 * i + 1] <= into)
+        i++;
+    *until = base + f[2 * i + 1];
+    return f[2 * i];
+}
+
 static look_t look_at(const slides_element_t *e, uint32_t t)
 {
     if (e->kind == SLIDES_BOARD)
         return board_at(e, t);
-    look_t l = {0, e->x, e->y, SLIDES_ONE, e->opacity, {0}};
+    look_t l = {0, e->x, e->y, SLIDES_ONE, e->opacity, 0, {0}};
     if (t < e->start_ms)
         return l;
     l.visible = 1;
+    if (e->kind == SLIDES_IMAGE) {
+        uint32_t until;
+        l.pixels = image_frame(e, t, &until);
+    }
     if (e->effect == SLIDES_NONE || t >= e->start_ms + e->duration_ms)
         return l;
     int p = ease((int)((int64_t)(t - e->start_ms) * SLIDES_ONE / e->duration_ms));
@@ -216,7 +242,7 @@ static gpgpu_error_t draw_element(unsigned int *dst, const slides_element_t *e, 
                             (const unsigned int *)play.board_segs, (const unsigned int *)play.assets, c.x0, c.y0, (int)w);
     }
     case SLIDES_IMAGE:
-        return gpgpu_launch(slides_blit, gpgpu_dim3((w + 31) / 32, h), dst, c.x0, c.y0, (int)w, asset(e->data),
+        return gpgpu_launch(slides_blit, gpgpu_dim3((w + 31) / 32, h), dst, c.x0, c.y0, (int)w, asset(l->pixels),
                             (int)e->width, (int)e->height, l->x, l->y, inv, l->alpha);
     default: {
         unsigned int gw = (unsigned int)(((int64_t)e->width * l->sc + SLIDES_ONE - 1) / SLIDES_ONE);
@@ -421,6 +447,12 @@ static uint32_t next_event(const slides_slide_t *s, uint32_t t)
         uint32_t start = e->start_ms;
         if (start > t && start < next)
             next = start;
+        if (e->kind == SLIDES_IMAGE && e->count && t >= start) { /* the next frame of an animated image */
+            uint32_t until;
+            image_frame(e, t, &until);
+            if (until < next)
+                next = until;
+        }
     }
     return next;
 }

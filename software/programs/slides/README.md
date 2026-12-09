@@ -106,7 +106,7 @@ Elements are drawn in order, so a later one covers an earlier one.
 | `width` | text, bullets | Wrap the lines to this width; with `align` (`left`, `center`, `right`) |
 | `line_spacing` | text, bullets | Lines apart, in font heights (1.25) |
 | `marker`, `gap`, `stagger`, `one_step_each` | bullets | The bullet character, the pixels between bullets, a delay between them, or a step each |
-| `width`, `height`, `frame` | image | The size it is drawn at, and the frame of an animated GIF |
+| `width`, `height`, `frame` | image | The size it is drawn at, and one frame of an animated GIF; without `frame`, the GIF plays |
 | `color`, `opacity` | text, bullets, rect | `"#rrggbb"`, and 0 to 1 |
 | `height`, `valign` | text | The height of the box the text is in, and where in it (`top`, `middle`, `bottom`) |
 | `border` | rect | A border inside the rectangle: `color`, `width` and `dash` (the length of a dash; 0 is solid) |
@@ -118,6 +118,11 @@ Elements are drawn in order, so a later one covers an earlier one.
 The text is UTF-8: the glyphs it uses go into the program, so Greek works
 like English. An image that is missing becomes a placeholder with its name,
 and the build says so.
+
+An animated GIF plays from when it comes in, at the times of its frames, and
+loops. Every frame goes into the program as it is, 4 bytes a pixel (a frame
+that repeats goes in once), so keep animations small. `render_gifs.py` draws
+the two of the "Why so many in parallel?" slide from `images/cube-full.png`.
 
 A text can be a list of paragraphs, each a string or a mapping with `text`,
 `style` and `color`, one under the other. A paragraph with `runs` instead of

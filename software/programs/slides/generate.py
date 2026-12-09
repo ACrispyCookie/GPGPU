@@ -230,6 +230,21 @@ def load_image(name: str, width, height, where: str, frame: int = 0) -> Image.Im
     return image.resize(size, Image.LANCZOS) if size != image.size else image
 
 
+def load_frames(name: str, width, height, where: str) -> list[tuple[Image.Image, int]]:
+    """The frames of an image and how long each shows, in ms: one frame, for 0 ms, unless it is animated."""
+    path = Path(name)
+    frames = getattr(Image.open(path), "n_frames", 1) if path.exists() else 1
+    if frames == 1:
+        return [(load_image(name, width, height, where), 0)]
+    out = []
+    for frame in range(frames):
+        with Image.open(path) as image:
+            image.seek(frame)
+            ms = int(image.info.get("duration", 100)) or 100
+        out.append((load_image(name, width, height, where, frame), ms))
+    return out
+
+
 def image_words(image: Image.Image) -> list[int]:
     data = image.convert("RGBA").tobytes()
     return [data[i + 3] << 24 | data[i] << 16 | data[i + 1] << 8 | data[i + 2] for i in range(0, len(data), 4)]
@@ -505,12 +520,29 @@ class Deck:
             return
 
         if kind == "image":
-            frame = int(number(element.get("frame", 0), f"{where}: frame", 0))
-            image = load_image(str(element["image"]), element.get("width"), element.get("height"), where, frame)
+            name, width, height = str(element["image"]), element.get("width"), element.get("height")
+            if "frame" in element:  # one frame of an animated GIF
+                frame = int(number(element["frame"], f"{where}: frame", 0))
+                frames = [(load_image(name, width, height, where, frame), 0)]
+            else:
+                frames = load_frames(name, width, height, where)
+            image = frames[0][0]
             x = self.place(element.get("x"), image.width, WIDTH, f"{where}: x")
             y = self.place(element.get("y"), image.height, HEIGHT, f"{where}: y")
+            if len(frames) == 1:
+                data, count = self.assets.add_words(image_words(image)), 0
+            else:  # count frames: a table of (pixels, until), until in ms from the first frame, then the pixels
+                pixels: dict[bytes, int] = {}
+                table, until = [], 0
+                for picture, ms in frames:
+                    key = picture.tobytes()
+                    if key not in pixels:
+                        pixels[key] = self.assets.add_words(image_words(picture))
+                    until += ms
+                    table += [pixels[key], until]
+                data, count = self.assets.add_words(table), len(frames)
             self.elements.append({**common, "kind": KINDS["image"], "x": x, "y": y, "bx": 0, "by": 0,
-                                  "bw": image.width, "bh": image.height, "data": self.assets.add_words(image_words(image)),
+                                  "bw": image.width, "bh": image.height, "data": data, "count": count,
                                   "width": image.width, "height": image.height})
             return
 
