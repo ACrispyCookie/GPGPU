@@ -10,6 +10,9 @@
 *.svg
 *.mem
 *.txt
-# the slides program's pictures are sources
+# the slides programs' pictures and font licences are sources
 !slides/images/*.png
 !slides/images/*.gif
+!slides2/images/*.png
+!slides2/images/*.gif
+!slides2/fonts/OFL.txt
