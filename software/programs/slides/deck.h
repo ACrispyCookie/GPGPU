@@ -24,8 +24,8 @@ typedef struct {
     int32_t x, y;                     /* its origin on the screen */
     int32_t bx, by, bw, bh;           /* what it covers, from the origin */
     uint32_t color;                   /* text and rect */
-    uint32_t data;                    /* image: its pixels; text: its glyph quads; board: its pose */
-    uint32_t count;                   /* text: glyphs */
+    uint32_t data;                    /* image: its pixels, or its frames; text: its glyph quads; board: its pose */
+    uint32_t count;                   /* text: glyphs; image: 0, or frames (data: count x {pixels, until ms}) */
     uint32_t width, height;           /* image: its size; text: the largest glyph */
     uint32_t start_ms, duration_ms;   /* its entrance */
 } slides_element_t;

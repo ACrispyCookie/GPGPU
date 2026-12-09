@@ -9,5 +9,7 @@
 *.pgm
 *.svg
 *.mem
-*.txt# the slides program's pictures are sources
+*.txt
+# the slides program's pictures are sources
 !slides/images/*.png
+!slides/images/*.gif
