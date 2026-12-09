@@ -17,7 +17,7 @@
 [app]
 title   = The presentation
 info    = Slides, text and the 3D board, all drawn by the GPU. Space/arrows: next/back, q: menu
-program = slides
+program = slides2
 args    = 0 0 1
 sim     = 400 1
 
