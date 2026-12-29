@@ -8,6 +8,10 @@ package gpu_pkg;
     localparam int unsigned REG_ADDR_W = $clog2(REG_COUNT);
     localparam int unsigned IMEM_AW = $clog2(IMEM_ENTRIES);
     localparam int unsigned DMEM_AW = $clog2(DMEM_ENTRIES);
+    
+    // Memory map. Each base must be a multiple of the region's window: its size
+    // rounded up to a power of two. The address decode relies on it, and
+    // MemorySubsystem stops the build otherwise. Regions must not overlap.
     localparam int unsigned DMEM_BASE = 'h0;
     localparam int unsigned DMEM_SIZE = DMEM_ENTRIES * 4;
     (* host *) localparam int unsigned FB0_BASE = 'h1800_0000;
