@@ -145,6 +145,27 @@ interrupt or DDR cells. `smart_zynq.xdc` places the TMDS pairs (TMDS_33).
 LVCMOS33. DRC severity is not relaxed. The system consumes the packaged IP,
 not an additional raw copy of GPGPU RTL.
 
+## GPU's memory map
+
+The regions a kernel can access are set by the `*_BASE` and `*_SIZE` constants in
+`hardware/rtl/gpgpu/packages/gpu_pkg.sv`: the data memory (`DMEM`), the two
+framebuffers (`FB0`, `FB1`) and the general DDR memory (`GMEM`).
+
+A region cannot start at an arbitrary address. Its **window** is its size rounded up to
+a power of two, and its base must be a multiple of that window. The decode then compares
+only the upper address bits with the base, which needs no 32-bit subtraction per lane
+and region.
+
+- **Gaps:** if a size is not a power of two, as with the framebuffers, the next region
+  of the same size cannot start right after it. The rest of the window is unmapped: an
+  access there reports `ST_UNMAPPED`. It is not reserved, so a smaller region can use
+  it if its own base is aligned.
+- **Resizing:** a region that grows past a power of two gets a larger window, so its
+  base may have to move too.
+
+A map that breaks the rule, or has regions that overlap, stops the build with an error
+from `MemorySubsystem.sv`.
+
 ## Existing projects
 
 A nonempty output directory without the matching managed marker is rejected before
